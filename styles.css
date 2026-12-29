@@ -1,0 +1,3499 @@
+:root {
+  --bg: #0f151a;
+  --bg-panel: #131b21;
+  --bg-elev: #1a242c;
+  --border: #1e2a33;
+  --text: #eef3f7;
+  --muted: #8b9aa6;
+  --yellow: #ffd900;
+  --sell: #f04438;
+  --buy: #1a9bf0;
+  --green: #22c55e;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top Drag Pill (Tap to toggle true Fullscreen on Android Chrome) */
+.top-grabber-wrap {
+  width: 100%;
+  padding: 8px 0 3px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.top-grabber {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #3d4a54;
+}
+
+/* 1. Top Account Bar */
+.top-header {
+  height: 54px;
+  padding: 2px 14px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.oneclick-pill {
+  width: 52px;
+  height: 29px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4b5863 0%, #3a4650 100%);
+  border: 1px solid #53626e;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.18s ease;
+}
+
+.oneclick-pill.on {
+  background: linear-gradient(180deg, #5c6d7b 0%, #475561 100%);
+}
+
+.oneclick-knob {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #ffffff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #162028;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.oneclick-pill.on .oneclick-knob {
+  transform: translateX(23px);
+}
+
+.balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid #2f3d47;
+  background: #121a20;
+  color: #f4f8fb;
+  cursor: pointer;
+  font-size: 16.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
+
+.acc-badge.real {
+  background: rgba(255, 217, 0, 0.2);
+  color: var(--yellow);
+}
+
+.acc-badge.hidden {
+  display: none;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: #e0e8ef;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.icon-btn:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 2. Top Action Bar */
+.action-bar {
+  height: 48px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-top: 1px solid #18222a;
+  border-bottom: 1px solid #18222a;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.action-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-toggle {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: #d2dce5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-right: 4px;
+  padding: 0;
+}
+
+.tf-btn {
+  border: none;
+  background: transparent;
+  color: #c8d3dd;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 7px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tf-btn.active {
+  background: #1a2c3b;
+  color: var(--yellow);
+  font-weight: 600;
+}
+
+.act-chev {
+  color: #9aa9b6;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.act-icon, .replay-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: #d6dfe7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.act-icon:active, .replay-btn:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.replay-btn.active {
+  background: rgba(26, 155, 240, 0.22);
+  color: #38bdf8;
+}
+
+/* 3. Workspace (Left Drawing Toolbar + Live Chart) */
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.draw-bar {
+  width: 54px;
+  background: var(--bg);
+  border-right: 1px solid #18222a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 12px;
+  gap: 5px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+  transition: width 0.18s ease;
+}
+
+.draw-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.draw-bar.collapsed {
+  width: 0;
+  border-right: none;
+  overflow: hidden;
+}
+
+.draw-tool {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #d6dfe7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.draw-tool.active {
+  background: #1a2c3b;
+  color: var(--yellow);
+}
+
+.draw-gap {
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.chart-stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+#chart-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+#chart-container a[href*="tradingview"] {
+  display: none !important;
+}
+
+.symbol-overlay {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  pointer-events: auto;
+}
+
+.symbol-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(15, 21, 26, 0.72);
+  border: none;
+  color: #f0f5f9;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 2px 6px 2px 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+}
+
+.sym-coin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sym-price {
+  font-size: 15px;
+  font-weight: 500;
+  color: #2196f3;
+  padding-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  background: rgba(19, 27, 33, 0.92);
+  border: 1px solid #293844;
+  color: #d4dfe8;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  display: none;
+}
+
+.chart-loader.show {
+  display: block;
+}
+
+.scale-gear-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 2px;
+  width: 26px;
+  height: 24px;
+  border: none;
+  background: var(--bg);
+  color: #b8c5d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 12;
+  padding: 0;
+}
+
+/* 4. Chart Meta Bar */
+.chart-meta {
+  height: 38px;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14.5px;
+  color: #d4dde6;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meta-btn {
+  border: none;
+  background: transparent;
+  color: #d4dde6;
+  font-size: 14.5px;
+  font-weight: 500;
+  padding: 4px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta-btn.active {
+  background: #1a2c3b;
+  color: var(--yellow);
+}
+
+#utc-clock {
+  font-size: 14.5px;
+  color: #d4dde6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. Floating Set SL/TP Row */
+.sltp-row {
+  padding: 4px 14px 10px;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.sltp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #1a232a;
+  border: 1px solid #26323c;
+  color: #f0f5f9;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sltp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+/* 6. Bottom Trade Bar */
+.trade-bar {
+  padding: 2px 12px 6px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 10px;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.order-btn {
+  border: none;
+  border-radius: 6px;
+  height: 54px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-btn:active {
+  transform: scale(0.98);
+  filter: brightness(0.92);
+}
+
+.order-btn.sell {
+  background: var(--sell);
+}
+
+.order-btn.buy {
+  background: var(--buy);
+}
+
+.order-btn .lbl {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.order-btn .prc {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lot-box {
+  height: 54px;
+  border-radius: 6px;
+  border: 1px solid #2b3843;
+  background: #11181e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.lot-step {
+  width: 36px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #d4dde6;
+  font-size: 22px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.lot-step:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lot-mid {
+  text-align: center;
+  cursor: pointer;
+}
+
+.lot-mid .lbl {
+  display: block;
+  font-size: 12px;
+  color: #9ba9b5;
+  line-height: 1.15;
+}
+
+.lot-mid .val {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+/* 7. Footer Info Strip */
+.info-strip {
+  padding: 5px 12px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(11px, 3.1vw, 13px);
+  white-space: nowrap;
+  color: #97a5b1;
+  background: var(--bg);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#info-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info-i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #8a99a6;
+  color: #d2dce5;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Bottom Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-backdrop.open {
+  display: flex;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85dvh;
+  background: #131c22;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  border-top: 1px solid #24313c;
+  overflow-y: auto;
+  padding-bottom: 18px;
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: #35434e;
+  margin: 10px auto 6px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 12px;
+  border-bottom: 1px solid #1e2a33;
+}
+
+.sheet-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sheet-close {
+  border: none;
+  background: transparent;
+  color: #95a4b0;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: transparent;
+  border: none;
+  color: #edf3f7;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.sheet-item:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sheet-item .left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sheet-sep {
+  height: 1px;
+  background: #1f2c36;
+  margin: 4px 0;
+}
+
+.check-slot {
+  width: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #edf3f7;
+  font-size: 17px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #1f2c36;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 6px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  color: var(--yellow);
+  border-bottom-color: var(--yellow);
+}
+
+.sheet-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.row-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  color: #e4ecf2;
+}
+
+.switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 99px;
+  background: #2c3b46;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.18s;
+}
+
+.switch.on {
+  background: var(--buy);
+}
+
+.switch.on::after {
+  transform: translateX(20px);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-group label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field-group input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #0f151a;
+  border: 1px solid #2b3a45;
+  color: #ffffff;
+  font-size: 15px;
+  outline: none;
+}
+
+.field-group input:focus {
+  border-color: var(--yellow);
+}
+
+.seg-group {
+  display: flex;
+  gap: 7px;
+}
+
+.seg-btn {
+  flex: 1;
+  padding: 9px 6px;
+  border-radius: 7px;
+  border: 1px solid #2b3a45;
+  background: #0f151a;
+  color: #c2cfd9;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  background: #192630;
+}
+
+.btn-yellow {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: none;
+  background: var(--yellow);
+  color: #0f151a;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  background: #1c2a34;
+  border: 1px solid #304554;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* Step 4: Action Bar Right-Edge Fit + Bar Replay Floating Dock */
+.action-bar {
+  padding: 0 6px;
+  gap: 1px;
+}
+.sidebar-toggle {
+  width: 30px;
+  margin-right: 2px;
+}
+.tf-btn {
+  padding: 6px 4.5px;
+  font-size: 14px;
+}
+.act-chev {
+  padding: 0 1px;
+}
+.act-icon, .replay-btn {
+  width: 30px;
+  height: 32px;
+}
+
+.cut-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  background: #1a9bf0;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  display: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+.cut-banner.show {
+  display: block;
+}
+
+.replay-dock {
+  position: absolute;
+  top: 10px;
+  right: 80px;
+  z-index: 25;
+  background: rgba(19, 27, 33, 0.96);
+  border: 1px solid #2d3e4c;
+  border-radius: 10px;
+  padding: 7px 8px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  width: 228px;
+}
+.replay-dock.open {
+  display: flex;
+}
+.replay-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.r-btn {
+  border: 1px solid #2d3e4c;
+  background: #152028;
+  color: #e4ecf2;
+  border-radius: 6px;
+  padding: 5px 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.r-btn:active {
+  filter: brightness(0.9);
+}
+.r-btn.active {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  background: #1a2c3b;
+}
+.r-btn.primary {
+  background: var(--buy);
+  border-color: var(--buy);
+  color: #ffffff;
+  flex: 1;
+}
+.r-btn.exit {
+  color: #f87171;
+}
+.replay-status {
+  font-size: 10.5px;
+  color: #8b9aa6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step 4.1: Countdown Badge, Replay Dock Placement & Labels Sub-menu */
+.replay-dock {
+  top: 56px;
+  left: 8px;
+  right: auto;
+  width: 236px;
+}
+
+.bar-countdown {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 74px;
+  height: 17px;
+  line-height: 17px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: right;
+  color: #ffffff;
+  background: #2196f3;
+  border-radius: 0 0 2px 2px;
+  z-index: 14;
+  pointer-events: none;
+  display: none;
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+}
+
+.bar-countdown.left-scale {
+  right: auto;
+  left: 0;
+  text-align: left;
+}
+
+.sheet-back-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 12px;
+  border-bottom: 1px solid #1e2a33;
+}
+
+.sheet-back-btn {
+  border: none;
+  background: transparent;
+  color: #e6eef4;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Step 4.2: Unified Single-Box Price + Countdown Pill (Exact Reference Match) */
+.bar-countdown {
+  display: none !important;
+}
+
+.live-price-badge {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 74px;
+  padding: 3px 6px 4px 8px;
+  background: #2196f3;
+  color: #ffffff;
+  border-radius: 2px 0 0 2px;
+  z-index: 14;
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+}
+
+.live-price-badge.left-scale {
+  right: auto;
+  left: 0;
+  border-radius: 0 2px 2px 0;
+}
+
+.lpb-price {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.1px;
+}
+
+.lpb-timer {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  opacity: 0.96;
+}
+
+/* Step 5: On-Chart Position Pills, Draggable TP/SL & Account Drawer */
+#pos-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.line-track {
+  position: absolute;
+  left: 0;
+  right: 74px;
+  top: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.line-track.left-scale {
+  left: 74px;
+  right: 0;
+}
+
+.line-track.entry-buy {
+  border-top: 1px solid #1a9bf0;
+}
+
+.line-track.entry-sell {
+  border-top: 1px solid #f04438;
+}
+
+.line-track.tp-line {
+  border-top: 1.5px dashed #22c55e;
+}
+
+.line-track.sl-line {
+  border-top: 1.5px dashed #f04438;
+}
+
+.pos-pill {
+  position: absolute;
+  right: 6px;
+  top: -14px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.52);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pos-pill button {
+  border: none;
+  height: 100%;
+  padding: 0 7px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pill-tag-tp {
+  background: #18232c;
+  color: #4ade80;
+  border-right: 1px solid #2b3b47 !important;
+}
+
+.pill-tag-sl {
+  background: #18232c;
+  color: #f87171;
+  border-right: 1px solid #2b3b47 !important;
+}
+
+.pill-lot {
+  background: #22303c;
+  color: #eef3f7;
+  padding: 0 7px;
+  line-height: 28px;
+}
+
+.pill-pnl {
+  padding: 0 8px;
+  line-height: 28px;
+  color: #ffffff;
+}
+
+.pill-pnl.profit {
+  background: #16a34a;
+}
+
+.pill-pnl.loss {
+  background: #dc2626;
+}
+
+.pill-close {
+  background: #18232c;
+  color: #d4dde6;
+  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+  font-size: 15px !important;
+  padding: 0 8px !important;
+}
+
+.tpsl-pill {
+  position: absolute;
+  left: 8px;
+  top: -14px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: ns-resize;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.52);
+  font-variant-numeric: tabular-nums;
+}
+
+.tpsl-pill.tp {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.tpsl-pill.sl {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.tpsl-label {
+  padding: 0 7px;
+  border-right: 1px solid rgba(255, 255, 255, 0.24);
+  line-height: 28px;
+}
+
+.tpsl-val {
+  padding: 0 8px;
+  line-height: 28px;
+}
+
+.tpsl-x {
+  border: none;
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  height: 100%;
+  padding: 0 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+/* Open Positions Mini Pill + Auto SL/TP Active Look */
+.sltp-row {
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.open-pill-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #16212a;
+  border: 1px solid #263542;
+  color: #e8eff5;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.sltp-pill {
+  margin-left: auto;
+}
+
+.sltp-on-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sltp-dot.on {
+  background: #22c55e;
+}
+
+.open-count-dot {
+  font-size: 11px;
+  font-weight: 700;
+  background: #1a9bf0;
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 999px;
+  display: none;
+}
+
+.open-count-dot.show {
+  display: inline-block;
+}
+
+/* Position & Account Drawer Cards */
+.pos-card {
+  background: #0f151a;
+  border: 1px solid #212e38;
+  border-radius: 10px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pos-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-card-mid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: #96a5b2;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pos-card-actions button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 7px;
+  border: 1px solid #2b3a45;
+  background: #18232c;
+  color: #e6eef4;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-dark {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #2b3a45;
+  background: #1a242c;
+  color: #e6eef4;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reason-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1c2933;
+  color: #b7c6d1;
+}
+
+.reason-tag.tp {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.reason-tag.sl {
+  background: rgba(240, 68, 56, 0.18);
+  color: #f87171;
+}
+
+/* Step 5.5: Exact Exness Open Strip, Position/TP/SL Pins, Shaded Drag Zone & Bottom Confirm Bar */
+.open-count-dot,
+#btn-open-pill {
+  display: none !important;
+}
+
+.open-top-strip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 7px;
+  background: var(--bg);
+  border-top: 1px solid #162028;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.open-top-strip.show {
+  display: flex;
+}
+.ots-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.ots-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #172129;
+  border: 1px solid #26333e;
+  color: #eef3f7;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ots-cnt {
+  background: #27343f;
+  color: #eef3f7;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+}
+.ots-pnl {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ots-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.ots-act {
+  border: none;
+  background: transparent;
+  color: #cfd8e0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 0;
+  font-size: 10px;
+}
+.ots-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.ots-circle.prof {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
+.ots-circle.all {
+  background: #222e38;
+  color: #d8e1e8;
+}
+.ots-badge {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+.ots-circle.prof .ots-badge {
+  background: #22c55e;
+  color: #0b1410;
+}
+.ots-circle.all .ots-badge {
+  background: #3a4a56;
+  color: #eef3f7;
+}
+
+/* Shaded Risk / Reward Zones during TP/SL Drag */
+.drag-zone {
+  position: absolute;
+  left: 0;
+  right: 74px;
+  top: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+.drag-zone.sl {
+  background: rgba(230, 126, 34, 0.24);
+}
+.drag-zone.tp {
+  background: rgba(22, 163, 74, 0.22);
+}
+
+/* Exact Exness Horizontal Tracks & Right-Axis Price Tags */
+.ex-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 15;
+}
+.ex-line {
+  position: absolute;
+  left: 0;
+  right: 74px;
+  top: 0;
+  height: 0;
+}
+.ex-line.left-scale {
+  left: 74px;
+  right: 0;
+}
+.ex-line.entry-buy { border-top: 1px solid #1a9bf0; }
+.ex-line.entry-sell { border-top: 1px solid #ef4444; }
+.ex-line.sl { border-top: 1px solid #e67e22; }
+.ex-line.tp { border-top: 1px solid #16a34a; }
+.ex-line.stopout { border-top: 1px dashed rgba(239, 68, 68, 0.6); }
+
+.ex-axis-tag {
+  position: absolute;
+  right: 0;
+  top: -10px;
+  min-width: 74px;
+  height: 20px;
+  line-height: 18px;
+  padding: 0 6px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px 0 0 2px;
+  pointer-events: none;
+}
+.ex-axis-tag.left-scale {
+  right: auto;
+  left: 0;
+  border-radius: 0 2px 2px 0;
+}
+.ex-axis-tag.entry-buy { background: #1a9bf0; color: #ffffff; border: 1px solid #1a9bf0; }
+.ex-axis-tag.entry-sell { background: #ef4444; color: #ffffff; border: 1px solid #ef4444; }
+.ex-axis-tag.sl { background: #10171c; color: #eef3f7; border: 1px solid #e67e22; }
+.ex-axis-tag.tp { background: #10171c; color: #eef3f7; border: 1px solid #16a34a; }
+.ex-axis-tag.stopout { background: #261315; color: #f87171; border: 1px solid #ef4444; font-size: 11px; }
+
+/* Exact Exness Position Row (Separate TP / SL buttons + Red/Blue Lot + Dark PnL + X) */
+.ex-pos-wrap {
+  position: absolute;
+  left: 10px;
+  top: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.ex-pos-wrap.left-scale {
+  left: 84px;
+}
+.ex-chip-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #10171d;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: ns-resize;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ex-chip-btn.tp {
+  border: 1px solid #16a34a;
+  color: #22c55e;
+}
+.ex-chip-btn.sl {
+  border: 1px solid #d97706;
+  color: #f59e0b;
+}
+
+.ex-main-pin {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #10171d;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.ex-main-pin.buy { border: 1px solid #1a9bf0; }
+.ex-main-pin.sell { border: 1px solid #ef4444; }
+
+.ex-lot-seg {
+  height: 100%;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  font-weight: 700;
+}
+.ex-main-pin.buy .ex-lot-seg { background: #1a9bf0; }
+.ex-main-pin.sell .ex-lot-seg { background: #ef4444; }
+
+.ex-pnl-seg {
+  height: 100%;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  background: #10171d;
+  font-weight: 600;
+}
+.ex-pnl-seg.profit { color: #22c55e; }
+.ex-pnl-seg.loss { color: #f04438; }
+
+.ex-x-btn {
+  height: 100%;
+  width: 28px;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background: #10171d;
+  color: #c7d2dc;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Exact Exness SL / TP Pin (Dark BG + Orange/Green Outline + Lot | Projected USD | X) */
+.ex-tpsl-pin {
+  position: absolute;
+  left: 62px;
+  top: -14px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #10171d;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ns-resize;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.ex-tpsl-pin.left-scale {
+  left: 120px;
+}
+.ex-tpsl-pin.sl { border: 1px solid #e67e22; color: #f59e0b; }
+.ex-tpsl-pin.tp { border: 1px solid #16a34a; color: #22c55e; }
+
+.ex-tpsl-left {
+  height: 100%;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ex-tpsl-mid {
+  height: 100%;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+}
+.ex-tpsl-x {
+  height: 100%;
+  width: 28px;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Bottom Selected Position / Confirm TP-SL Panel (Replaces Sell/Buy Bar) */
+.pos-bottom-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 14px 14px;
+  background: #10171d;
+  border-top: 1px solid #1e2a33;
+  flex-shrink: 0;
+}
+.pos-bottom-panel.show {
+  display: flex;
+}
+.pbp-order-id {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #eef3f7;
+  position: relative;
+}
+.pbp-dismiss {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  border: none;
+  background: transparent;
+  color: #8b9aa6;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 6px;
+}
+.pbp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pbp-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pbp-sym {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #eef3f7;
+}
+.pbp-sub {
+  font-size: 13px;
+  color: #9ba9b5;
+  margin-top: 2px;
+}
+.pbp-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pbp-pnl {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.pbp-cur {
+  font-size: 13px;
+  color: #9ba9b5;
+  margin-top: 2px;
+}
+.pbp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pbp-btn {
+  height: 46px;
+  border-radius: 6px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.pbp-btn.dark {
+  background: #1b242c;
+  color: #eef3f7;
+}
+.pbp-btn.yellow {
+  background: #ffd900;
+  color: #0f151a;
+  font-weight: 700;
+}
+
+/* Exact Exness "Position modified" Floating Dark Card */
+.mod-card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 118px;
+  max-width: 496px;
+  margin: 0 auto;
+  z-index: 65;
+  background: #1d262d;
+  border: 1px solid #2b3843;
+  border-radius: 10px;
+  padding: 13px 15px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+.mod-card.show {
+  display: flex;
+}
+.mod-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f3f7fa;
+  margin-bottom: 2px;
+}
+.mod-card-close {
+  border: none;
+  background: transparent;
+  color: #b7c4cf;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.mod-card-line {
+  font-size: 13.5px;
+  color: #d6e0e8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Show on Chart Sub-menu Subtitle */
+.sheet-sub {
+  display: block;
+  font-size: 12px;
+  color: #8b9aa6;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   Step 5.6: Global Exness Position & Pin Design-Token Architecture
+   ========================================================================== */
+:root {
+  --ex-pin-bg: #0e161c;
+  --ex-pin-h: 27px;
+  --ex-pin-radius: 3px;
+  --ex-pin-fs: 12.5px;
+  --ex-pin-fw: 400;
+
+  --ex-sell-fill: #e0434e;
+  --ex-sell-border: #9c333c;
+  --ex-sell-line: rgba(224, 67, 78, 0.72);
+  --ex-sell-x: #b5535b;
+
+  --ex-buy-fill: #1b8ee0;
+  --ex-buy-border: #1e6fa8;
+  --ex-buy-line: rgba(27, 142, 224, 0.72);
+  --ex-buy-x: #4b9ad1;
+
+  --ex-tp-fg: #2ea87a;
+  --ex-tp-border: rgba(46, 168, 122, 0.76);
+  --ex-tp-line: rgba(46, 168, 122, 0.75);
+  --ex-tp-zone: rgba(46, 168, 122, 0.18);
+
+  --ex-sl-fg: #c9993c;
+  --ex-sl-border: rgba(201, 153, 60, 0.78);
+  --ex-sl-line: rgba(201, 153, 60, 0.78);
+  --ex-sl-zone: rgba(201, 153, 60, 0.20);
+}
+
+/* Subtle dashed chart lines (Entry + TP + SL) */
+.ex-line.entry-buy { border-top: 1px dashed var(--ex-buy-line); }
+.ex-line.entry-sell { border-top: 1px dashed var(--ex-sell-line); }
+.ex-line.tp { border-top: 1px dashed var(--ex-tp-line); }
+.ex-line.sl { border-top: 1px dashed var(--ex-sl-line); }
+
+.drag-zone.sl { background: var(--ex-sl-zone); }
+.drag-zone.tp { background: var(--ex-tp-zone); }
+
+/* Position Row Spacing */
+.ex-pos-wrap {
+  top: calc(var(--ex-pin-h) / -2);
+  gap: 4px;
+}
+
+/* Fine Dotted-Dashed SVG-Bordered TP / SL Chips */
+.ex-chip-btn {
+  position: relative;
+  width: 34px;
+  height: var(--ex-pin-h);
+  padding: 0;
+  border: none;
+  border-radius: var(--ex-pin-radius);
+  background: var(--ex-pin-bg);
+  font-size: var(--ex-pin-fs);
+  font-weight: var(--ex-pin-fw);
+  letter-spacing: 0.25px;
+  line-height: 1;
+}
+.ex-chip-btn.tp { color: var(--ex-tp-fg); }
+.ex-chip-btn.sl { color: var(--ex-sl-fg); }
+
+.ex-chip-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Main Entry Pin — Thin Regular Typography & Tinted Border/X */
+.ex-main-pin {
+  height: var(--ex-pin-h);
+  border-radius: var(--ex-pin-radius);
+  background: var(--ex-pin-bg);
+  font-size: var(--ex-pin-fs);
+  font-weight: var(--ex-pin-fw);
+  letter-spacing: 0.15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+}
+.ex-main-pin.has-chips {
+  margin-left: 6px;
+}
+.ex-main-pin.buy { border: 1px solid var(--ex-buy-border); }
+.ex-main-pin.sell { border: 1px solid var(--ex-sell-border); }
+
+.ex-lot-seg {
+  padding: 0 9px;
+  font-weight: var(--ex-pin-fw);
+  color: #f4f8fb;
+}
+.ex-main-pin.buy .ex-lot-seg { background: var(--ex-buy-fill); }
+.ex-main-pin.sell .ex-lot-seg { background: var(--ex-sell-fill); }
+
+.ex-pnl-seg {
+  padding: 0 11px;
+  background: var(--ex-pin-bg);
+  font-weight: var(--ex-pin-fw);
+}
+.ex-pnl-seg.profit { color: var(--ex-tp-fg); }
+.ex-pnl-seg.loss { color: #e04b56; }
+
+.ex-x-btn {
+  width: 26px;
+  background: var(--ex-pin-bg);
+  font-size: 0;
+}
+.ex-main-pin.sell .ex-x-btn {
+  border-left: 1px solid var(--ex-sell-border);
+  color: var(--ex-sell-x);
+}
+.ex-main-pin.buy .ex-x-btn {
+  border-left: 1px solid var(--ex-buy-border);
+  color: var(--ex-buy-x);
+}
+
+/* Placed TP / SL Pins — Unified Thin Typography & Dotted-Dashed Border */
+.ex-tpsl-pin {
+  top: calc(var(--ex-pin-h) / -2);
+  height: var(--ex-pin-h);
+  border-radius: var(--ex-pin-radius);
+  background: var(--ex-pin-bg);
+  font-size: var(--ex-pin-fs);
+  font-weight: var(--ex-pin-fw);
+  letter-spacing: 0.15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+}
+.ex-tpsl-pin.tp {
+  border: 1px dashed var(--ex-tp-border);
+  color: var(--ex-tp-fg);
+}
+.ex-tpsl-pin.sl {
+  border: 1px dashed var(--ex-sl-border);
+  color: var(--ex-sl-fg);
+}
+.ex-tpsl-pin.dragging {
+  border-style: solid;
+}
+.ex-tpsl-left {
+  padding: 0 9px;
+  font-weight: var(--ex-pin-fw);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+.ex-tpsl-mid {
+  padding: 0 10px;
+  font-weight: var(--ex-pin-fw);
+}
+.ex-tpsl-x {
+  width: 26px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0;
+}
+
+/* Crisp Thin Axis Price Tags & Live Countdown Badge */
+.ex-axis-tag {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+}
+.ex-axis-tag.entry-sell { background: var(--ex-sell-fill); border-color: var(--ex-sell-fill); }
+.ex-axis-tag.entry-buy { background: var(--ex-buy-fill); border-color: var(--ex-buy-fill); }
+.ex-axis-tag.tp { background: var(--ex-pin-bg); border: 1px solid var(--ex-tp-border); color: #e6eef4; }
+.ex-axis-tag.sl { background: var(--ex-pin-bg); border: 1px solid var(--ex-sl-border); color: #e6eef4; }
+
+.lpb-price {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.lpb-timer {
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Step 5.7: Single Pinpoint-Dotted TP/SL Chips + Exact Top Open Bar Proportions
+   ========================================================================== */
+.open-top-strip {
+  background: #090e12;
+  border-top: none;
+  border-bottom: 1px solid #151e25;
+  padding: 9px 14px;
+  min-height: 66px;
+}
+
+.ots-left {
+  gap: 10px;
+}
+
+.ots-pill {
+  background: #171f25;
+  border: none;
+  padding: 6px 7px 6px 13px;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #eef3f7;
+}
+
+.ots-cnt {
+  background: #48545e;
+  color: #ffffff;
+  min-width: 22px;
+  height: 22px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ots-pnl {
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+}
+
+.ots-right {
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.ots-act {
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #e4ebf0;
+  min-width: 52px;
+}
+
+.ots-circle {
+  width: 38px;
+  height: 38px;
+}
+
+.ots-circle.prof {
+  background: #163322;
+  color: #5ac778;
+}
+
+.ots-circle.all {
+  background: #20282e;
+  color: #cfd8e0;
+}
+
+.ots-badge {
+  top: -2px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 4px;
+}
+
+.ots-circle.prof .ots-badge {
+  background: #4ec774;
+  color: #ffffff;
+}
+
+.ots-circle.all .ots-badge {
+  background: #4c5760;
+  color: #ffffff;
+}
+
+/* Remove solid CSS border completely so ONLY the single dotted SVG border renders */
+.ex-pos-wrap {
+  top: -14px;
+  left: 12px;
+  gap: 0px;
+}
+
+.ex-chip-btn,
+.ex-chip-btn.tp,
+.ex-chip-btn.sl {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  width: 34px;
+  height: 28px;
+  border-radius: 4px;
+  background: #0d1216;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+
+.ex-chip-btn.tp { color: #1ea87a; }
+.ex-chip-btn.sl { color: #e59942; }
+
+.ex-sl-txt {
+  border-bottom: 1px dashed rgba(229, 153, 66, 0.78);
+  padding-bottom: 0.5px;
+  line-height: 1.05;
+}
+
+/* Exact Main Entry Pin & Crisp Line */
+.ex-line.entry-sell { border-top: 1px solid rgba(235, 58, 78, 0.72); }
+.ex-line.entry-buy { border-top: 1px solid rgba(27, 142, 224, 0.72); }
+
+.ex-main-pin {
+  height: 28px;
+  border-radius: 4px;
+  background: #0c1115;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+}
+
+.ex-main-pin.has-chips {
+  margin-left: 8px;
+}
+
+.ex-main-pin.sell { border: 1px solid #d63246; }
+.ex-main-pin.buy { border: 1px solid #1b8ee0; }
+
+.ex-lot-seg {
+  padding: 0 9px;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.ex-main-pin.sell .ex-lot-seg { background: #ff2c47; }
+.ex-main-pin.buy .ex-lot-seg { background: #1b8ee0; }
+
+.ex-pnl-seg {
+  padding: 0 12px;
+  background: #0c1115;
+  font-weight: 400;
+}
+
+.ex-pnl-seg.profit { color: #1ea87a; }
+.ex-pnl-seg.loss { color: #e54858; }
+
+.ex-x-btn {
+  width: 27px;
+  background: #0c1115;
+}
+
+.ex-main-pin.sell .ex-x-btn {
+  border-left: 1px solid rgba(214, 50, 70, 0.48);
+  color: #cc4454;
+}
+
+.ex-main-pin.buy .ex-x-btn {
+  border-left: 1px solid rgba(27, 142, 224, 0.48);
+  color: #4697d1;
+}
+
+.ex-tpsl-pin {
+  top: -14px;
+  height: 28px;
+  border-radius: 4px;
+  background: #0d1216;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ex-tpsl-pin.tp { border: 1px dotted #1ea87a; color: #1ea87a; }
+.ex-tpsl-pin.sl { border: 1px dotted #e59942; color: #e59942; }
+
+/* ==========================================================================
+   Step 5.8: Exact Real Pin Proportions, Tight SL Underline & Safe Plot Clamp
+   ========================================================================== */
+.ex-pos-wrap {
+  top: -13px;
+  left: 6px;
+  gap: 0px;
+  transform-origin: left center;
+}
+
+.ex-chip-btn,
+.ex-chip-btn.tp,
+.ex-chip-btn.sl {
+  width: 29px;
+  height: 26px;
+  border-radius: 3.5px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.15px;
+}
+
+.ex-sl-txt {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  line-height: 1 !important;
+}
+
+.ex-main-pin {
+  height: 26px;
+  border-radius: 3.5px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ex-main-pin.has-chips {
+  margin-left: 6px;
+}
+
+.ex-lot-seg {
+  padding: 0 7px;
+  font-weight: 400;
+}
+
+.ex-pnl-seg {
+  padding: 0 9px;
+  font-weight: 400;
+}
+
+.ex-x-btn {
+  width: 23px;
+}
+
+.ex-tpsl-pin {
+  top: -13px;
+  height: 26px;
+  border-radius: 3.5px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.ex-tpsl-left {
+  padding: 0 7px;
+}
+
+.ex-tpsl-mid {
+  padding: 0 9px;
+}
+
+.ex-tpsl-x {
+  width: 23px;
+}
+
+.ex-axis-tag {
+  height: 21px;
+  line-height: 19px;
+  top: -10.5px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Step 5.9: Smooth 0ms Close Profitable Auto-Sync Transition
+   ========================================================================== */
+.ots-right {
+  gap: 0px;
+  align-items: flex-start;
+}
+
+#btn-close-prof {
+  margin-right: 14px;
+  max-width: 96px;
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center right;
+  transition:
+    opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+  white-space: nowrap;
+}
+
+#btn-close-prof.is-hidden {
+  opacity: 0;
+  transform: scale(0.84);
+  max-width: 0;
+  min-width: 0;
+  margin-right: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#btn-close-all {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Step 5.10: Exact Exness Bottom Bar, Meta Strip, Symbol & Typography Polish
+   ========================================================================== */
+
+/* 1. Top Header & Open Strip Proportions */
+.top-header {
+  height: 50px;
+  padding: 2px 14px 4px;
+}
+
+.balance-pill {
+  padding: 6px 14px 6px 9px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.acc-badge {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 2.5px 10px;
+}
+
+.open-top-strip {
+  min-height: 58px;
+  padding: 7px 14px;
+}
+
+.ots-pill {
+  padding: 5px 6px 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ots-cnt {
+  min-width: 21px;
+  height: 21px;
+  font-size: 12px;
+}
+
+.ots-pnl {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ots-circle {
+  width: 36px;
+  height: 36px;
+}
+
+.ots-act {
+  font-size: 10.5px;
+  font-weight: 400;
+  gap: 4px;
+}
+
+#btn-close-prof.is-hidden {
+  width: 0 !important;
+  max-width: 0 !important;
+  min-width: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 2. Action Bar & Symbol Overlay Sizing */
+.action-bar {
+  height: 42px;
+  border-top: 1px solid #141d24;
+  border-bottom: 1px solid #141d24;
+}
+
+.tf-btn {
+  font-size: 14px;
+  font-weight: 400;
+  padding: 5px 5.5px;
+}
+
+.tf-btn.active {
+  background: #162430;
+  color: #e6c229;
+  font-weight: 500;
+}
+
+.symbol-overlay {
+  top: 7px;
+  left: 9px;
+  gap: 2px;
+}
+
+.symbol-btn {
+  font-size: 16px;
+  font-weight: 400;
+  gap: 6px;
+}
+
+.sym-coin {
+  width: 21px;
+  height: 21px;
+  font-size: 12.5px;
+}
+
+#sym-tf {
+  font-size: 15.5px !important;
+  font-weight: 400;
+}
+
+.sym-price {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+/* Keep Live Price + Timer Badge cleanly above static entry tags */
+.live-price-badge {
+  z-index: 18;
+  padding: 2.5px 6px 3px 8px;
+}
+
+.lpb-price {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.lpb-timer {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 13px;
+}
+
+/* 3. Date Range / UTC / % / log / auto Bar (Exact Thin Regular 400 Weight) */
+.chart-meta {
+  height: 34px;
+  padding: 0 12px 0 14px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #cfd8e0;
+}
+
+.meta-right {
+  gap: 11px;
+}
+
+#utc-clock {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #cfd8e0;
+}
+
+.meta-btn {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #cfd8e0;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+
+#btn-pct {
+  font-size: 15px;
+}
+
+.meta-btn.active {
+  background: transparent;
+  color: #eef3f7;
+  font-weight: 400;
+}
+
+#btn-auto:not(.active),
+#btn-log:not(.active),
+#btn-pct:not(.active) {
+  color: #b7c3cd;
+}
+
+#btn-log.active,
+#btn-pct.active {
+  color: #38bdf8;
+}
+
+/* 4. Set SL / TP Floating Pill (Flat & Regular Weight) */
+.sltp-row {
+  padding: 2px 12px 10px;
+}
+
+.sltp-pill {
+  background: #172026;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  color: #e6eef4;
+  padding: 6.5px 14px;
+  font-size: 13.5px;
+  font-weight: 400;
+  gap: 8px;
+}
+
+.sltp-dot {
+  width: 8px;
+  height: 8px;
+  background: #facc15;
+}
+
+.sltp-on-chip {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* 5. Bottom Trade Bar (Exact Exness 46px Height, 4px Radius, Wider Lots Box) */
+.trade-bar {
+  padding: 0 12px 6px;
+  grid-template-columns: 1fr 1.28fr 1fr;
+  gap: 10px;
+}
+
+.order-btn {
+  height: 46px;
+  border-radius: 4px;
+  gap: 1px;
+}
+
+.order-btn.sell {
+  background: #ef484c;
+}
+
+.order-btn.buy {
+  background: #1a92ea;
+}
+
+.order-btn .lbl {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.1;
+  opacity: 0.96;
+}
+
+.order-btn .prc {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1px;
+}
+
+.lot-box {
+  height: 46px;
+  border-radius: 4px;
+  border: 1px solid #29333c;
+  background: #0f151a;
+  padding: 0 4px;
+}
+
+.lot-step {
+  width: 34px;
+  height: 38px;
+  color: #b7c3cd;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.lot-mid .lbl {
+  font-size: 11px;
+  font-weight: 400;
+  color: #b0bcc6;
+  line-height: 1.1;
+}
+
+.lot-mid .val {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f4f8fb;
+  line-height: 1.25;
+}
+
+/* 6. Footer Info Strip (Exact Regular 12px + Crisp Thin Info Icon) */
+.info-strip {
+  padding: 4px 12px 10px;
+  font-size: clamp(10.5px, 3vw, 12px);
+  font-weight: 400;
+  color: #9aa6b1;
+}
+
+.info-i {
+  width: 22px;
+  height: 22px;
+  border: none;
+  color: #b5c1cb;
+  padding: 0;
+}
+
+/* 7. Pin Micro-Polish */
+.ex-pos-wrap { top: -12.5px; }
+.ex-chip-btn, .ex-chip-btn.tp, .ex-chip-btn.sl { width: 28px; height: 25px; font-size: 11.5px; }
+.ex-main-pin { height: 25px; font-size: 11.5px; }
+.ex-main-pin.sell .ex-lot-seg { background: #f03e4b; }
+.ex-tpsl-pin { top: -12.5px; height: 25px; font-size: 11.5px; }
+.ex-axis-tag { height: 20px; line-height: 18px; top: -10px; font-size: 11.5px; }
+
+/* ==========================================================================
+   Step 5.11: Exact Exness Close P&L Floating Animation & Order Opened Card
+   ========================================================================== */
+.close-pnl-anim {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+  font-size: 35px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.48);
+  will-change: transform, opacity;
+  animation: exClosePnlFloat 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.close-pnl-anim.profit {
+  color: #4dc878;
+}
+
+.close-pnl-anim.loss {
+  color: #e84b4b;
+}
+
+@keyframes exClosePnlFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 52px), 0) scale(0.94);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(-50%, calc(-50% + 14px), 0) scale(1);
+  }
+  34% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(-50%, calc(-50% - 2px), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% - 8px), 0) scale(1);
+  }
+}
+
+/* Native Exness Bottom Toast Card (Order opened / Position modified) */
+.mod-card {
+  bottom: 84px;
+  background: #1b2329;
+  border: 1px solid #28333c;
+  border-radius: 10px;
+  padding: 13px 16px;
+  gap: 3px;
+  animation: exCardIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes exCardIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.mod-card-head {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f3f7fa;
+  margin-bottom: 1px;
+}
+
+.mod-card-line {
+  font-size: 13px;
+  font-weight: 400;
+  color: #cdd7e0;
+}
+
+/* ==========================================================================
+   Step 6: TradingView Drawing Canvas, Floating Style Bar & Sub-Tool Popover
+   ========================================================================== */
+.draw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.draw-canvas.drawing-active {
+  z-index: 16;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.draw-tool {
+  position: relative;
+}
+
+.draw-tool.has-sub::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-bottom: 4px solid rgba(180, 195, 208, 0.72);
+}
+
+/* Sub-tool popover menu next to left draw-bar */
+.draw-sub-menu {
+  position: absolute;
+  left: 58px;
+  top: 56px;
+  z-index: 40;
+  min-width: 178px;
+  background: #172028;
+  border: 1px solid #2a3946;
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.draw-sub-menu.open {
+  display: flex;
+}
+
+.dsm-item {
+  border: none;
+  background: transparent;
+  color: #e4ecf2;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dsm-item:active,
+.dsm-item.active {
+  background: #223240;
+  color: #ffd900;
+}
+
+.dsm-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* TradingView Floating Drawing Toolbar (Appears when a drawing is selected) */
+.draw-float-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  max-width: calc(100% - 14px);
+  background: rgba(22, 30, 38, 0.96);
+  border: 1px solid #2d3d4a;
+  border-radius: 8px;
+  padding: 4px 5px;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+}
+
+.draw-float-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.draw-float-bar.open {
+  display: flex;
+}
+
+.dfb-btn {
+  border: none;
+  background: transparent;
+  color: #d6e0e8;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 6px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.dfb-btn:active,
+.dfb-btn.active {
+  background: #253543;
+  color: #ffd900;
+}
+
+.dfb-btn.danger {
+  color: #f87171;
+}
+
+.dfb-sep {
+  width: 1px;
+  height: 18px;
+  background: #2a3946;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.dfb-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.draw-hint-pill {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 27;
+  background: rgba(20, 29, 36, 0.94);
+  border: 1px solid #2b3c4a;
+  color: #dbe5ed;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.draw-hint-pill.show {
+  display: inline-flex;
+}
+
+.draw-hint-btn {
+  border: none;
+  background: #2962ff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Color Swatch Grid & History Sheet Cards */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.swatch-cell {
+  height: 30px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.swatch-cell.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #2962ff;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.icon-cell {
+  height: 40px;
+  border-radius: 7px;
+  border: 1px solid #2a3946;
+  background: #0f151a;
+  color: #eef3f7;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-cell.active {
+  border-color: #ffd900;
+  background: #1a2a38;
+}
+
+.hist-item {
+  background: #0f151a;
+  border: 1px solid #212e38;
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hist-main {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.hist-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #eef3f7;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-meta {
+  font-size: 11.5px;
+  color: #8b9aa6;
+  margin-top: 2px;
+}
+
+.hist-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.hist-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #25333f;
+  background: #152028;
+  color: #cfd8e0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 13px;
+}
+
+.hist-icon-btn.on {
+  color: #ffd900;
+  border-color: #ffd900;
+}
+
+.hist-icon-btn.del {
+  color: #f87171;
+}
+
+/* ==========================================================================
+   Step 6.5: True TradingView Mobile Drawing Engine, Handles & Exact Popovers
+   ========================================================================== */
+#draw-handles-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tv-handle-hit {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv-handle-hit:active {
+  cursor: grabbing;
+}
+
+.tv-handle-ring {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #0f151a;
+  border: 2px solid #2962ff;
+  box-shadow: 0 0 0 2px rgba(41, 98, 255, 0.22);
+  pointer-events: none;
+  transition: transform 0.1s ease;
+}
+
+.tv-handle-hit.dragging .tv-handle-ring {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 5px rgba(41, 98, 255, 0.28);
+}
+
+/* Exact TradingView Blue Bottom Anchor Banner */
+.tv-anchor-banner {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 32px;
+  z-index: 29;
+  background: #2962ff;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 11px 12px 11px 14px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.tv-anchor-banner.show {
+  display: flex;
+}
+
+.tv-anchor-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tv-anchor-done {
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tv-anchor-x {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 20px;
+}
+
+/* Exact TradingView Floating Style Bar */
+.draw-float-bar {
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  background: #172028;
+  border: 1px solid #2b3844;
+  border-radius: 7px;
+  padding: 3px 4px;
+  gap: 1px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62);
+}
+
+.dfb-grip {
+  width: 20px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7b88;
+  cursor: move;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.dfb-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  color: #d7e0e8;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 5px;
+}
+
+.dfb-color-ic {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.dfb-color-bar {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* Exact TradingView Floating Popovers (10x8 Color Grid + Opacity / Width / Style / More) */
+.tv-popover {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 38;
+  background: #1a232b;
+  border: 1px solid #2c3a46;
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  display: none;
+  flex-direction: column;
+  padding: 12px;
+  max-width: calc(100% - 14px);
+}
+
+.tv-popover.open {
+  display: flex;
+}
+
+.tv-color-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 22px);
+  gap: 5px;
+}
+
+.tv-sw {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  padding: 0;
+}
+
+.tv-sw.active {
+  box-shadow: 0 0 0 2px #1a232b, 0 0 0 4px #ffffff;
+}
+
+.tv-op-row {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tv-op-label {
+  font-size: 12px;
+  color: #9ba9b5;
+}
+
+.tv-op-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-op-slider {
+  flex: 1;
+  accent-color: #2962ff;
+  height: 4px;
+  cursor: pointer;
+}
+
+.tv-op-val {
+  min-width: 48px;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid #354552;
+  background: #121a20;
+  color: #eef3f7;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Width & Line-Style Dropdown List */
+.tv-list-pop {
+  padding: 6px 0;
+  min-width: 132px;
+}
+
+.tv-list-row {
+  border: none;
+  background: transparent;
+  color: #e4ecf2;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 400;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.tv-list-row:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tv-list-row.active {
+  background: #2962ff;
+  color: #ffffff;
+}
+
+.tv-line-prev {
+  width: 28px;
+  display: inline-block;
+  border-top-color: currentColor;
+}
+
+/* Full-Width TradingView Tool Picker Sheet (LINES / FIB / PATTERNS) */
+.tv-sheet-cat {
+  padding: 10px 18px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  color: #8293a1;
+  text-transform: uppercase;
+}
+
+.tv-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 18px;
+  height: 48px;
+}
+
+.tv-tool-row.active {
+  background: rgba(41, 98, 255, 0.14);
+}
+
+.tv-tool-main {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #ecf2f7;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+
+.tv-tool-row.active .tv-tool-main {
+  color: #4dabf7;
+  font-weight: 500;
+}
+
+.tv-star-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: #6b7c8a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0;
+}
+
+.tv-star-btn.on {
+  color: #facc15;
+}
+
+/* ==========================================================================
+   Step 6.6: Exact TradingView Floating Edit Bar, Line Style Menu & 0.5px Thin
+   ========================================================================== */
+.draw-float-bar {
+  top: 8px;
+  background: #121a21;
+  border: 1px solid #22303c;
+  border-radius: 10px;
+  padding: 4px 6px;
+  height: 46px;
+  gap: 2px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  align-items: center;
+}
+
+.dfb-grip {
+  width: 18px;
+  height: 36px;
+  color: #5b6a77;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.dfb-btn {
+  height: 38px;
+  min-width: 36px;
+  padding: 0 7px;
+  color: #e6eef4;
+  font-size: 14px;
+  font-weight: 400;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dfb-btn:active,
+.dfb-btn.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.dfb-btn.danger {
+  color: #e6eef4;
+}
+
+.dfb-btn.danger:active {
+  color: #f87171;
+}
+
+.dfb-width-btn {
+  min-width: 42px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dfb-color-ic {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Checkerboard backing so translucent opacity shows exactly like TradingView */
+.dfb-pill-track {
+  width: 22px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: #26313a;
+  background-image:
+    linear-gradient(45deg, #3a4752 25%, transparent 25%),
+    linear-gradient(-45deg, #3a4752 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #3a4752 75%),
+    linear-gradient(-45deg, transparent 75%, #3a4752 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+  position: relative;
+}
+
+.dfb-pill-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+/* Exact TradingView Dropdown Popover (Line / Dashed line / Dotted line & Widths) */
+.tv-popover {
+  top: 58px;
+  background: #131b22;
+  border: 1px solid #23313d;
+  border-radius: 9px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.74);
+}
+
+.tv-list-pop {
+  padding: 6px 0;
+  min-width: 176px;
+}
+
+.tv-list-row {
+  padding: 11px 16px;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #edf3f7;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tv-list-row:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tv-list-row.active {
+  background: #0091ff;
+  color: #ffffff;
+}
+
+.tv-tpl-row {
+  justify-content: space-between;
+}
+
+.tv-tpl-del {
+  border: none;
+  background: transparent;
+  color: #8b9aa6;
+  font-size: 16px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+/* Crisper Hollow Blue Handle Ring matching reference screenshot */
+.tv-handle-ring {
+  width: 17px;
+  height: 17px;
+  background: rgba(15, 21, 26, 0.85);
+  border: 2px solid #1677ff;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Step 6.7: Professional TradingView Checkmark & Clean Scale/Lines Sheet
+   ========================================================================== */
+.sheet-item {
+  padding: 14px 20px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #e9f0f5;
+}
+
+.sheet-item .left {
+  gap: 16px;
+}
+
+.check-slot {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #eef4f8;
+  flex-shrink: 0;
+}
+
+.tv-chk-svg {
+  display: block;
+  color: #eef4f8;
+}
+
+.sheet-back-head {
+  padding: 8px 14px 13px;
+  gap: 12px;
+}
+
+.sheet-back-head .sheet-title {
+  font-size: 16.5px;
+  font-weight: 500;
+}
