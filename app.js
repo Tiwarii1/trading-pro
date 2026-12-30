@@ -259,6 +259,9 @@
     return sym === state.symbol ? lastPrice : (symbolPrices[sym] || 0);
   }
   function currentAsk(sym = state.symbol) {
+    if (!replay.active && sym === state.symbol && window.__TP_LIVE_QUOTE && !window.__TP_LIVE_QUOTE.mismatch && window.__TP_LIVE_QUOTE.ask > 0) {
+      return window.__TP_LIVE_QUOTE.ask;
+    }
     const b = currentBid(sym);
     return b ? b + cfg(sym).spread : 0;
   }
@@ -1867,8 +1870,9 @@
   // --- UI Sync ---
   function updateUI() {
     const c = cfg();
-    const bid = lastPrice;
-    const ask = lastPrice + c.spread;
+    const lq = (!replay.active && window.__TP_LIVE_QUOTE && !window.__TP_LIVE_QUOTE.mismatch && window.__TP_LIVE_QUOTE.bid > 0) ? window.__TP_LIVE_QUOTE : null;
+    const bid = lq ? lq.bid : lastPrice;
+    const ask = lq ? lq.ask : (lastPrice + c.spread);
     const { up, down } = candleColors();
     const snap = computeTradeSnapshot();
     const equity = snap.equity;
@@ -1892,6 +1896,12 @@
       $("ots-prof-cnt").textContent = String(profCnt);
       closeProfBtn.classList.toggle("is-hidden", profCnt === 0);
       closeProfBtn.disabled = profCnt === 0;
+      const closeAllBtn = $("btn-close-all");
+      if (closeAllBtn) {
+        closeAllBtn.classList.remove("is-hidden");
+        closeAllBtn.disabled = false;
+        closeAllBtn.hidden = false;
+      }
       const pnlEl = $("ots-pnl");
       const sign = totalPnL > 0 ? "+" : totalPnL < 0 ? "-" : "";
       pnlEl.textContent = `${sign}${Math.abs(totalPnL).toFixed(2)} ${state.currency}`;

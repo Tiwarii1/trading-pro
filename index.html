@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Trading Pro</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=54" />
+  <link rel="stylesheet" href="./styles.css?v=55" />
 </head>
 <body>
   <div id="tp-legacy-compat" hidden style="display:none!important">
@@ -48,25 +48,28 @@
 
     <!-- 1.5 Top Open Positions Strip (Exact Exness Mobile) -->
     <div id="open-top-strip" class="open-top-strip">
-      <div id="ots-open-btn" class="ots-left">
-        <span class="ots-pill"><span>Open</span><span id="ots-count" class="ots-cnt">0</span></span>
-        <span id="ots-pnl" class="ots-pnl">+0.00 USD</span>
+      <div class="ots-left-group">
+        <button id="ots-open-btn" class="ots-open-pill" type="button">
+          <span>Open</span>
+          <span id="ots-count" class="ots-open-cnt">0</span>
+        </button>
+        <span id="ots-pnl" class="ots-pnl">0.00 USD</span>
       </div>
-      <div class="ots-right">
-        <button id="btn-close-prof" class="ots-act">
-        <span class="ots-circle prof">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>
-          <span id="ots-prof-cnt" class="ots-badge prof">0</span>
-        </span>
-        <span class="ots-label">Close profitable</span>
-      </button>
-        <button id="btn-close-all" class="ots-act">
-        <span class="ots-circle all">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-          <span id="ots-all-cnt" class="ots-badge all">0</span>
-        </span>
-        <span class="ots-label">Close all</span>
-      </button>
+      <div class="ots-right-group">
+        <button id="btn-close-prof" class="ots-action-btn" type="button">
+          <span class="ots-circle prof">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>
+            <span id="ots-prof-cnt" class="ots-badge prof">0</span>
+          </span>
+          <span class="ots-label">Close profitable</span>
+        </button>
+        <button id="btn-close-all" class="ots-action-btn" type="button">
+          <span class="ots-circle all">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            <span id="ots-all-cnt" class="ots-badge all">0</span>
+          </span>
+          <span class="ots-label">Close all</span>
+        </button>
       </div>
     </div>
 
@@ -408,12 +411,12 @@
   </div>
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=54"></script>
-  <script src="./drawings.js?v=54"></script>
+  <script src="./app.js?v=55"></script>
+  <script src="./drawings.js?v=55"></script>
   <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
-  <script src="./account-engine.js?v=54"></script>
-  <script src="./order-info-engine.js?v=54"></script>
-  <script src="./live-sync-engine.js?v=54"></script>
-  <script src="./lot-input-engine.js?v=54"></script>
+  <script src="./account-engine.js?v=55"></script>
+  <script src="./order-info-engine.js?v=55"></script>
+  <script src="./live-sync-engine.js?v=55"></script>
+  <script src="./lot-input-engine.js?v=55"></script>
 </body>
 </html>
