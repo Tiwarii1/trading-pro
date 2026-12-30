@@ -5123,7 +5123,7 @@ html.tp-kb-open .app {
 }
 
 /* ==========================================================================
-   Step 8.7: Clean Global Chart Overlay Architecture (Exness / TradingView)
+   Step 9.0: Unified Global Exness Chart Overlay & Confirm Mode Architecture
    ========================================================================== */
 :root {
   --ex-pin-h: 28px;
@@ -5134,190 +5134,24 @@ html.tp-kb-open .app {
   --ex-pin-x-w: 26px;
   --ex-pin-gap: 3px;
   --ex-pin-bg: #0f151a;
+  --ex-sell-col: #f04438;
+  --ex-buy-col: #1a9bf0;
+  --ex-sl-col: #d97706;
+  --ex-tp-col: #389854;
   --ex-so-red: #e04c43;
 }
 
-/* --- 1. Stop Out Line + Centered Dark-Masked "Stop Out" Label + Solid Red Tag --- */
+/* 1. Hide bottom Spread/Fees strip cleanly whenever Position Confirm/Edit bar is open */
+body.tp-pos-selected .info-strip,
+body.tp-pos-selected .oi-footer-bar {
+  display: none !important;
+}
+
+/* 2. Exact Exness Inline Dotted Stop Out Row */
 .ex-track-stopout {
   z-index: 11 !important;
 }
 
-.ex-line.stopout {
-  border-top: 1px dashed var(--ex-so-red) !important;
-  opacity: 0.9 !important;
-}
-
-.ex-so-label {
-  position: absolute !important;
-  top: 0 !important;
-  bottom: auto !important;
-  transform: translate3d(0, -50%, 0) !important;
-  background: var(--ex-pin-bg) !important;
-  padding: 1px 6px !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  color: var(--ex-so-red) !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.05px !important;
-  white-space: nowrap !important;
-  pointer-events: none !important;
-  z-index: 12 !important;
-}
-
-/* --- 2. Unified Price Axis Tags --- */
-.ex-axis-tag {
-  top: 0 !important;
-  transform: translate3d(0, calc(-50% + var(--dy-tag, 0px)), 0) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  min-height: 20px !important;
-  font-variant-numeric: tabular-nums !important;
-  transition: none !important;
-}
-
-.ex-axis-tag.stopout {
-  background: var(--ex-so-red) !important;
-  color: #ffffff !important;
-  border: 1px solid #e55b53 !important;
-  font-weight: 600 !important;
-  z-index: 13 !important;
-}
-
-.ex-axis-tag.is-buried {
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* --- 3. Unified Entry Position Wrapper & Chips (28px height, 12.5px crisp text) --- */
-.ex-pos-wrap {
-  position: absolute !important;
-  top: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: var(--ex-pin-gap) !important;
-  height: var(--ex-pin-h) !important;
-  transform-origin: left center !important;
-  transform: translate3d(0, calc(-50% + var(--dy-pin, 0px)), 0) scale(var(--pin-sc, 1)) !important;
-  will-change: transform;
-}
-
-.ex-pos-wrap.is-buried {
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-.ex-pos-wrap .ex-chip-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: var(--ex-pin-chip-w) !important;
-  min-width: var(--ex-pin-chip-w) !important;
-  height: var(--ex-pin-h) !important;
-  padding: 0 !important;
-  font-size: var(--ex-pin-chip-font) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.2px !important;
-  border-radius: var(--ex-pin-radius) !important;
-  background: var(--ex-pin-bg) !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
-}
-
-.ex-pos-wrap .ex-chip-svg {
-  width: var(--ex-pin-chip-w) !important;
-  height: var(--ex-pin-h) !important;
-}
-
-/* --- 4. Shared Pill Geometry for Entry (.ex-main-pin) & SL/TP (.ex-tpsl-pin) --- */
-.ex-pos-wrap .ex-main-pin,
-.ex-tpsl-pin {
-  display: inline-flex !important;
-  align-items: stretch !important;
-  height: var(--ex-pin-h) !important;
-  min-height: var(--ex-pin-h) !important;
-  padding: 0 !important;
-  gap: 0 !important;
-  border-radius: var(--ex-pin-radius) !important;
-  overflow: hidden !important;
-  background: var(--ex-pin-bg) !important;
-  box-sizing: border-box !important;
-  white-space: nowrap !important;
-  font-variant-numeric: tabular-nums !important;
-}
-
-.ex-tpsl-pin {
-  position: absolute !important;
-  top: 0 !important;
-  transform-origin: left center !important;
-  transform: translate3d(0, -50%, 0) scale(var(--pin-sc, 1)) !important;
-}
-
-.ex-pos-wrap .ex-lot-seg,
-.ex-tpsl-pin .ex-tpsl-left {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: var(--col-lot-w, auto) !important;
-  min-width: 40px !important;
-  height: 100% !important;
-  padding: 0 7px !important;
-  border-radius: 0 !important;
-  font-size: var(--ex-pin-font) !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  letter-spacing: 0.1px !important;
-  font-variant-numeric: tabular-nums !important;
-  box-sizing: border-box !important;
-  flex-shrink: 0 !important;
-}
-
-.ex-pos-wrap .ex-pnl-seg,
-.ex-tpsl-pin .ex-tpsl-mid {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: var(--col-pnl-w, auto) !important;
-  min-width: 74px !important;
-  height: 100% !important;
-  padding: 0 9px !important;
-  font-size: var(--ex-pin-font) !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  letter-spacing: 0px !important;
-  font-variant-numeric: tabular-nums !important;
-  white-space: nowrap !important;
-  box-sizing: border-box !important;
-  flex-shrink: 0 !important;
-}
-
-.ex-pos-wrap.pin-compact .ex-pnl-seg,
-.ex-tpsl-pin.pin-compact .ex-tpsl-mid {
-  min-width: 52px !important;
-  padding: 0 7px !important;
-}
-
-.ex-pos-wrap .ex-x-btn,
-.ex-tpsl-pin .ex-tpsl-x {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: var(--ex-pin-x-w) !important;
-  min-width: var(--ex-pin-x-w) !important;
-  height: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
-  background: transparent !important;
-  flex-shrink: 0 !important;
-}
-
-/* ==========================================================================
-   Step 8.8: Exact Exness Inline Dotted Stop Out Row + Cluster Pin Styling
-   ========================================================================== */
 .ex-so-row {
   position: absolute !important;
   top: 0 !important;
@@ -5358,53 +5192,245 @@ html.tp-kb-open .app {
   padding: 0 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: #e04c43 !important;
+  color: var(--ex-so-red) !important;
   line-height: 1 !important;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
 }
 
-.ex-pos-wrap.is-cluster .ex-lot-seg {
-  gap: 5px !important;
-  padding: 0 7px 0 5px !important;
+/* 3. Color-Matched Price Axis Tags (Sell / Buy / SL Orange / TP Green / Stop Out Red) */
+.ex-axis-tag {
+  top: 0 !important;
+  transform: translate3d(0, calc(-50% + var(--dy-tag, 0px)), 0) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  min-height: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+  box-sizing: border-box !important;
+  transition: none !important;
 }
 
-.ex-cl-cnt {
+.ex-axis-tag.sl {
+  background: var(--ex-pin-bg) !important;
+  color: #edf3f8 !important;
+  border: 1px solid var(--ex-sl-col) !important;
+}
+
+.ex-axis-tag.tp {
+  background: var(--ex-pin-bg) !important;
+  color: #edf3f8 !important;
+  border: 1px solid var(--ex-tp-col) !important;
+}
+
+.ex-axis-tag.stopout {
+  background: var(--ex-so-red) !important;
+  color: #ffffff !important;
+  border: 1px solid #e55b53 !important;
+  font-weight: 600 !important;
+  z-index: 13 !important;
+}
+
+.ex-axis-tag.is-buried {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 4. Unified Entry Wrapper + Zero-Jump Chips */
+.ex-pos-wrap {
+  position: absolute !important;
+  top: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: var(--ex-pin-gap) !important;
+  height: var(--ex-pin-h) !important;
+  transform-origin: left center !important;
+  transform: translate3d(0, calc(-50% + var(--dy-pin, 0px)), 0) scale(var(--pin-sc, 1)) !important;
+  will-change: transform;
+}
+
+.ex-pos-wrap .ex-chip-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 16px !important;
-  height: 16px !important;
-  padding: 0 4px !important;
-  border-radius: 999px !important;
-  background: rgba(0, 0, 0, 0.28) !important;
-  color: #ffffff !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  line-height: 1 !important;
+  width: var(--ex-pin-chip-w) !important;
+  min-width: var(--ex-pin-chip-w) !important;
+  height: var(--ex-pin-h) !important;
+  padding: 0 !important;
+  font-size: var(--ex-pin-chip-font) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  border-radius: var(--ex-pin-radius) !important;
+  background: var(--ex-pin-bg) !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
 }
 
-/* ==========================================================================
-   Step 8.9: Fix !important Chip Hiding + Floating Corner Cluster Count Badge
-   ========================================================================== */
+.ex-pos-wrap .ex-chip-svg {
+  width: var(--ex-pin-chip-w) !important;
+  height: var(--ex-pin-h) !important;
+}
+
 .ex-pos-wrap .ex-chip-btn.ex-chip-hidden,
 .ex-tpsl-pin .ex-tpsl-x.ex-chip-hidden {
   display: none !important;
 }
 
-.ex-pos-wrap .ex-main-pin {
+/* 5. Shared Pill Geometry & Exact Exness Border/Divider Harmony (Entry, SL, TP) */
+.ex-pos-wrap .ex-main-pin,
+.ex-tpsl-pin {
   position: relative !important;
+  display: inline-flex !important;
+  align-items: stretch !important;
+  height: var(--ex-pin-h) !important;
+  min-height: var(--ex-pin-h) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: var(--ex-pin-radius) !important;
   overflow: visible !important;
+  background: var(--ex-pin-bg) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
 }
 
-.ex-pos-wrap .ex-lot-seg {
-  border-radius: calc(var(--ex-pin-radius, 5px) - 1px) 0 0 calc(var(--ex-pin-radius, 5px) - 1px) !important;
+.ex-tpsl-pin {
+  position: absolute !important;
+  top: 0 !important;
+  transform-origin: left center !important;
+  transform: translate3d(0, -50%, 0) scale(var(--pin-sc, 1)) !important;
 }
 
-.ex-pos-wrap .ex-x-btn {
-  border-radius: 0 calc(var(--ex-pin-radius, 5px) - 1px) calc(var(--ex-pin-radius, 5px) - 1px) 0 !important;
+.ex-pos-wrap .ex-main-pin.sell {
+  border: 1px solid rgba(240, 68, 56, 0.72) !important;
 }
 
+.ex-pos-wrap .ex-main-pin.buy {
+  border: 1px solid rgba(26, 155, 240, 0.72) !important;
+}
+
+.ex-tpsl-pin.sl {
+  border: 1px solid var(--ex-sl-col) !important;
+  color: #e68a2e !important;
+}
+
+.ex-tpsl-pin.tp {
+  border: 1px solid var(--ex-tp-col) !important;
+  color: #42b862 !important;
+}
+
+.ex-line.sl {
+  border-top: 1px dashed var(--ex-sl-col) !important;
+}
+
+.ex-line.tp {
+  border-top: 1px dashed var(--ex-tp-col) !important;
+}
+
+/* Unified Left Lot / Kind Column */
+.ex-pos-wrap .ex-lot-seg,
+.ex-tpsl-pin .ex-tpsl-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--col-lot-w, auto) !important;
+  min-width: 38px !important;
+  height: 100% !important;
+  padding: 0 7px !important;
+  border-radius: calc(var(--ex-pin-radius) - 1px) 0 0 calc(var(--ex-pin-radius) - 1px) !important;
+  font-size: var(--ex-pin-font) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.1px !important;
+  font-variant-numeric: tabular-nums !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-tpsl-pin.sl .ex-tpsl-left {
+  background: transparent !important;
+  color: #e68a2e !important;
+  border-right: 1px solid rgba(217, 119, 6, 0.55) !important;
+}
+
+.ex-tpsl-pin.tp .ex-tpsl-left {
+  background: transparent !important;
+  color: #42b862 !important;
+  border-right: 1px solid rgba(56, 152, 84, 0.55) !important;
+}
+
+/* Unified Center PnL Column */
+.ex-pos-wrap .ex-pnl-seg,
+.ex-tpsl-pin .ex-tpsl-mid {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--col-pnl-w, auto) !important;
+  min-width: 78px !important;
+  height: 100% !important;
+  padding: 0 9px !important;
+  font-size: var(--ex-pin-font) !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap.pin-compact .ex-pnl-seg,
+.ex-tpsl-pin.pin-compact .ex-tpsl-mid {
+  min-width: 52px !important;
+  padding: 0 7px !important;
+}
+
+.ex-tpsl-pin.sl .ex-tpsl-mid {
+  color: #e68a2e !important;
+}
+
+.ex-tpsl-pin.tp .ex-tpsl-mid {
+  color: #42b862 !important;
+}
+
+/* Unified Close (x) Column with Color-Matched Dividers */
+.ex-pos-wrap .ex-x-btn,
+.ex-tpsl-pin .ex-tpsl-x {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--ex-pin-x-w) !important;
+  min-width: var(--ex-pin-x-w) !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0 calc(var(--ex-pin-radius) - 1px) calc(var(--ex-pin-radius) - 1px) 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap .ex-main-pin.sell .ex-x-btn {
+  border-left: 1px solid rgba(240, 68, 56, 0.52) !important;
+  color: #f06055 !important;
+}
+
+.ex-pos-wrap .ex-main-pin.buy .ex-x-btn {
+  border-left: 1px solid rgba(26, 155, 240, 0.52) !important;
+  color: #4cb3f7 !important;
+}
+
+.ex-tpsl-pin.sl .ex-tpsl-x {
+  border-left: 1px solid rgba(217, 119, 6, 0.55) !important;
+  color: #e68a2e !important;
+}
+
+.ex-tpsl-pin.tp .ex-tpsl-x {
+  border-left: 1px solid rgba(56, 152, 84, 0.55) !important;
+  color: #42b862 !important;
+}
+
+/* Floating Corner Count Badge on Clustered Positions */
 .ex-cl-badge {
   display: none !important;
   position: absolute !important;

@@ -1,10 +1,17 @@
 /* ============================================================================
    Trading Pro — Global Chart Position Overlay Engine (position-overlay-engine.js)
-   True-Price Lock • Exness Proximity Clustering • Strict Plot-Bound Clamping
+   Unified mainColX Alignment • Zero-Jump TP/SL Chips • Zero-Reflow 60fps Sync
+   True-Price Proximity Clustering • Inline Stop Out • Smart Axis-Tag Stacking
    ============================================================================ */
 (() => {
+  const CHIP_PITCH = 33; // 30px chip + 3px gap
+  const CLUSTER_GAP = 28;
+  const TAG_PITCH = 21;
+
   let B = null;
-  let lastColKey = "";
+  let lastLayoutSig = "";
+  let cachedMainColX = 80;
+  let cachedScale = 1;
 
   function fmtLotPin(v) {
     return String(Number((Number(v) || 0).toFixed(2)));
@@ -43,6 +50,22 @@
       }
     }
     return groups;
+  }
+
+  // Nudges an axis tag up/down smoothly if colliding with live price or another tag (never hides primary tags)
+  function allocateAxisTagDy(rawY, preferUp, placedYs, chartH) {
+    const order = preferUp
+      ? [0, -TAG_PITCH, TAG_PITCH, -TAG_PITCH * 2, TAG_PITCH * 2]
+      : [0, TAG_PITCH, -TAG_PITCH, TAG_PITCH * 2, -TAG_PITCH * 2];
+    for (const off of order) {
+      const cy = rawY + off;
+      if (cy < 12 || cy > chartH - 28) continue;
+      if (placedYs.every((py) => Math.abs(py - cy) >= TAG_PITCH - 1)) {
+        placedYs.push(cy);
+        return { dy: off, hidden: false };
+      }
+    }
+    return { dy: 0, hidden: true };
   }
 
   function renderStopOut(root, needed, active, state, mainSeries, psW, chartH, isLeft, placedTagYs) {
@@ -86,13 +109,14 @@
     const tag = el.querySelector(".ex-axis-tag");
     setClass(tag, `ex-axis-tag stopout ${isLeft ? "left-scale" : ""}`);
     tag.style.width = `${psW}px`;
+    tag.style.setProperty("--dy-tag", "0px");
     setText(tag, B.fmtComma(soPrice));
 
     el.style.transform = `translate3d(0, ${Math.round(ySO)}px, 0)`;
     placedTagYs.push(ySO);
   }
 
-  function renderTPSL(root, needed, pos, kind, priceVal, yCoord, psW, isLeft, isFull, targetLeft, activeDrag) {
+  function renderTPSL(root, needed, pos, kind, priceVal, yCoord, psW, chartH, isLeft, isFull, activeDrag, lastPrice, placedTagYs) {
     const key = `${kind}-${pos.id}`;
     needed.add(key);
     let el = root.querySelector(`[data-key="${key}"]`);
@@ -105,7 +129,7 @@
         <div class="ex-tpsl-pin ${kind}">
           <span class="ex-tpsl-left"></span>
           <span class="ex-tpsl-mid"></span>
-          <button class="ex-tpsl-x" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
+          <button class="ex-tpsl-x" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
         </div>
         <div class="ex-axis-tag ${kind}"></div>
       `;
@@ -139,11 +163,13 @@
     setText(el.querySelector(".ex-tpsl-mid"), isFull ? B.fmtSignedUSD(proj) : B.fmtCompactPnL(proj));
     el.querySelector(".ex-tpsl-x").classList.toggle("ex-chip-hidden", draggingThis);
 
-    pin.dataset.desiredLeft = String(Math.round(targetLeft));
-
     const tag = el.querySelector(".ex-axis-tag");
-    setClass(tag, `ex-axis-tag ${kind} ${isLeft ? "left-scale" : ""}`);
+    const tagSlot = draggingThis
+      ? { dy: 0, hidden: false }
+      : allocateAxisTagDy(yCoord, priceVal >= lastPrice, placedTagYs, chartH);
+    setClass(tag, `ex-axis-tag ${kind} ${isLeft ? "left-scale" : ""} ${tagSlot.hidden ? "is-buried" : ""}`);
     tag.style.width = `${psW}px`;
+    tag.style.setProperty("--dy-tag", `${tagSlot.dy}px`);
     setText(tag, B.fmtComma(priceVal, pos.symbol));
 
     el.style.zIndex = draggingThis ? "18" : "10";
@@ -161,6 +187,7 @@
     const state = B.state;
     if (!state.showOnChart.openPositions) {
       if (root.children.length) root.innerHTML = "";
+      lastLayoutSig = "";
       return;
     }
 
@@ -180,12 +207,17 @@
     const tradeSnap = B.getTradeSnap();
     const lastPrice = B.getLastPrice();
 
+    // Reserve live price Y (countdown badge is taller ~26px, so reserve its center)
     const placedTagYs = [];
     if (lastPrice) {
       const yLive = mainSeries.priceToCoordinate(lastPrice);
-      if (yLive !== null && Number.isFinite(yLive)) placedTagYs.push(yLive);
+      if (yLive !== null && Number.isFinite(yLive)) {
+        placedTagYs.push(yLive);
+        if (state.labels && state.labels.countdown) placedTagYs.push(yLive + 10);
+      }
     }
 
+    // 1. Shaded Risk/Reward Zone while dragging TP or SL
     const zoneKey = "drag-zone";
     if (activeDrag && draftEdit) {
       const pos = active.find((p) => p.id === activeDrag.posId);
@@ -212,8 +244,10 @@
       }
     }
 
+    // 2. Inline Dotted Stop Out Row
     renderStopOut(root, needed, active, state, mainSeries, psW, chartH, isLeft, placedTagYs);
 
+    // 3. Project visible positions to exact true Y & cluster same-side within 28px
     const buyItems = [];
     const sellItems = [];
     for (const pos of active) {
@@ -224,10 +258,11 @@
       else sellItems.push(item);
     }
 
-    const buyClusters = clusterByProximity(buyItems, 28);
-    const sellClusters = clusterByProximity(sellItems, 28);
+    const buyClusters = clusterByProximity(buyItems, CLUSTER_GAP);
+    const sellClusters = clusterByProximity(sellItems, CLUSTER_GAP);
     const clusters = [...buyClusters, ...sellClusters];
 
+    // Gentle hedge hug if BUY and SELL sit on exact same price
     for (const bc of buyClusters) {
       for (const sc of sellClusters) {
         if (Math.abs(bc.y - sc.y) < 28) {
@@ -243,23 +278,10 @@
       }
     }
 
-    const plotStart = isLeft ? psW : 0;
-    const plotEnd = isLeft ? chartW : Math.max(120, chartW - psW);
-    const minLeft = Math.round(plotStart + 4);
-    const maxRight = Math.round(plotEnd - 6);
-    const maxPlotW = Math.max(130, maxRight - minLeft);
-    const fixedLeft = Math.round(plotStart + (drawerOpen ? 5 : 14));
-
-    const anySingleHasChips = clusters.some((cl) => {
-      if (cl.items.length > 1 || !state.showOnChart.tpslLines) return false;
-      const p = cl.items[0].pos;
-      return B.getEffectiveTP(p) === null || B.getEffectiveSL(p) === null;
-    });
-    const chipOffset = anySingleHasChips ? 66 : 0;
-
     const renderedWraps = [];
     const renderedTpsl = [];
 
+    // 4. Render Entry / Cluster Tracks
     for (const cl of clusters) {
       const isCluster = cl.items.length > 1;
       const leadPos = cl.items.find((x) => x.pos.id === selectedPosId)?.pos || cl.items[0].pos;
@@ -281,7 +303,7 @@
               <span class="ex-cl-badge"></span>
               <span class="ex-lot-seg"></span>
               <span class="ex-pnl-seg"></span>
-              <button class="ex-x-btn" aria-label="Close"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
+              <button class="ex-x-btn" aria-label="Close"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
             </div>
           </div>
           <div class="ex-axis-tag"></div>
@@ -345,9 +367,11 @@
       tpChip.classList.toggle("ex-chip-hidden", !showTP);
       slChip.classList.toggle("ex-chip-hidden", !showSL);
 
+      const chipCount = (showTP ? 1 : 0) + (showSL ? 1 : 0);
+      wrap._chipCount = chipCount;
+
       const mainPin = el.querySelector(".ex-main-pin");
-      const hasChips = showTP || showSL;
-      setClass(mainPin, `ex-main-pin ${cl.side === "BUY" ? "buy" : "sell"} ${hasChips ? "has-chips" : ""}`);
+      setClass(mainPin, `ex-main-pin ${cl.side === "BUY" ? "buy" : "sell"} ${chipCount > 0 ? "has-chips" : ""}`);
 
       let pnl = 0;
       for (const it of cl.items) {
@@ -368,17 +392,15 @@
       setText(pnlEl, isFull ? B.fmtSignedUSD(pnl) : B.fmtCompactPnL(pnl));
       setClass(pnlEl, `ex-pnl-seg ${pnl >= 0 ? "profit" : "loss"}`);
 
-      const desiredLeft = hasChips ? fixedLeft : (fixedLeft + chipOffset);
-      wrap.dataset.desiredLeft = String(desiredLeft);
       wrap.style.setProperty("--dy-pin", `${cl.pinDy || 0}px`);
       renderedWraps.push(wrap);
 
+      // Smart axis tag nudge (keeps Entry price visible right above/below live price just like Exness!)
       const tag = el.querySelector(".ex-axis-tag");
-      const tagCollides = placedTagYs.some((ty) => Math.abs(ty - cl.y) < 20);
-      if (!tagCollides) placedTagYs.push(cl.y);
-      setClass(tag, `ex-axis-tag ${sideCls} ${isLeft ? "left-scale" : ""} ${tagCollides ? "is-buried" : ""}`);
+      const tagSlot = allocateAxisTagDy(cl.y, cl.avgEntry >= lastPrice, placedTagYs, chartH);
+      setClass(tag, `ex-axis-tag ${sideCls} ${isLeft ? "left-scale" : ""} ${tagSlot.hidden ? "is-buried" : ""}`);
       tag.style.width = `${psW}px`;
-      tag.style.setProperty("--dy-tag", "0px");
+      tag.style.setProperty("--dy-tag", `${tagSlot.dy}px`);
       setText(tag, B.fmtComma(cl.avgEntry, leadPos.symbol));
 
       const isSel = posIds.includes(selectedPosId);
@@ -386,6 +408,7 @@
       el.style.transform = `translate3d(0, ${Math.round(cl.y)}px, 0)`;
     }
 
+    // 5. Render TP / SL Tracks
     if (state.showOnChart.tpslLines) {
       for (const pos of active) {
         const effSL = B.getEffectiveSL(pos);
@@ -393,41 +416,58 @@
         if (effSL !== null) {
           const ySL = mainSeries.priceToCoordinate(effSL);
           if (ySL !== null && Number.isFinite(ySL) && ySL > -12 && ySL < chartH - 24) {
-            const pEl = renderTPSL(root, needed, pos, "sl", effSL, ySL, psW, isLeft, isFull, fixedLeft + chipOffset, activeDrag);
+            const pEl = renderTPSL(root, needed, pos, "sl", effSL, ySL, psW, chartH, isLeft, isFull, activeDrag, lastPrice, placedTagYs);
             if (pEl) renderedTpsl.push(pEl);
           }
         }
         if (effTP !== null) {
           const yTP = mainSeries.priceToCoordinate(effTP);
           if (yTP !== null && Number.isFinite(yTP) && yTP > -12 && yTP < chartH - 24) {
-            const pEl = renderTPSL(root, needed, pos, "tp", effTP, yTP, psW, isLeft, isFull, fixedLeft + chipOffset, activeDrag);
+            const pEl = renderTPSL(root, needed, pos, "tp", effTP, yTP, psW, chartH, isLeft, isFull, activeDrag, lastPrice, placedTagYs);
             if (pEl) renderedTpsl.push(pEl);
           }
         }
       }
     }
 
+    // 6. Zero-Reflow Global Unified Column Pass:
+    //    Entry (.ex-main-pin), SL, TP & Cluster ALL lock to the EXACT SAME mainColX!
+    //    TP/SL chips hug left of mainColX, so Entry NEVER jumps when chips appear/disappear!
     const allPins = [...renderedWraps, ...renderedTpsl];
     if (allPins.length) {
-      const colSig = [
+      const plotStart = isLeft ? psW : 0;
+      const plotEnd = isLeft ? chartW : Math.max(120, chartW - psW);
+      const minLeft = Math.round(plotStart + (drawerOpen ? 4 : 10));
+      const maxRight = Math.round(plotEnd - 8);
+      const maxPlotW = Math.max(140, maxRight - minLeft);
+
+      const layoutSig = [
         isFull ? 1 : 0,
-        maxPlotW,
-        chipOffset,
-        allPins.length,
+        drawerOpen ? 1 : 0,
+        isLeft ? 1 : 0,
+        chartW,
+        psW,
+        renderedWraps.length,
+        renderedTpsl.length,
         ...renderedWraps.map((w) => {
           const l = w.querySelector(".ex-lot-seg");
           const p = w.querySelector(".ex-pnl-seg");
-          return `${w.classList.contains("is-cluster") ? "C" : "S"}:${l ? l.textContent.length : 0}:${p ? p.textContent.length : 0}`;
+          return `W${w._chipCount || 0}:${l ? l.textContent.length : 0}:${p ? p.textContent.length : 0}`;
+        }),
+        ...renderedTpsl.map((p) => {
+          const l = p.querySelector(".ex-tpsl-left");
+          const m = p.querySelector(".ex-tpsl-mid");
+          return `T:${l ? l.textContent.length : 0}:${m ? m.textContent.length : 0}:${p.classList.contains("dragging") ? 1 : 0}`;
         })
       ].join("|");
 
-      if (colSig !== lastColKey) {
-        lastColKey = colSig;
+      if (layoutSig !== lastLayoutSig) {
+        lastLayoutSig = layoutSig;
         root.style.setProperty("--col-lot-w", "auto");
         root.style.setProperty("--col-pnl-w", "auto");
 
-        let maxLotW = 38;
-        let maxPnlW = isFull ? 74 : 50;
+        let maxLotW = 36;
+        let maxPnlW = isFull ? 78 : 50;
         for (const w of renderedWraps) {
           const lEl = w.querySelector(".ex-lot-seg");
           const pEl = w.querySelector(".ex-pnl-seg");
@@ -443,23 +483,48 @@
 
         root.style.setProperty("--col-lot-w", `${maxLotW}px`);
         root.style.setProperty("--col-pnl-w", `${maxPnlW}px`);
+
+        // Measure unified main-pin width (Lot + PnL + X)
+        let maxMainW = maxLotW + maxPnlW + 28;
+        for (const w of renderedWraps) {
+          const mp = w.querySelector(".ex-main-pin");
+          if (mp) maxMainW = Math.max(maxMainW, Math.ceil(mp.offsetWidth));
+        }
+        for (const p of renderedTpsl) {
+          maxMainW = Math.max(maxMainW, Math.ceil(p.offsetWidth));
+        }
+
+        // Reserve space on the left for 2 chips (66px) so mainColX NEVER shifts when TP/SL are added!
+        const fullChipRail = state.showOnChart.tpslLines ? (CHIP_PITCH * 2) : 0;
+        const neededTotalW = fullChipRail + maxMainW;
+        const sc = neededTotalW > maxPlotW ? Math.max(0.76, maxPlotW / neededTotalW) : 1;
+        cachedScale = sc;
+        root.style.setProperty("--pin-sc", sc.toFixed(3));
+
+        const scaledRail = Math.round(fullChipRail * sc);
+        const scaledMain = Math.ceil(maxMainW * sc);
+        // Ideal Exness anchor: centered-left with room for both TP+SL chips on the left
+        const idealMainColX = minLeft + scaledRail + (drawerOpen ? 2 : 10);
+        const maxAllowedMainColX = maxRight - scaledMain;
+        cachedMainColX = Math.max(minLeft + scaledRail, Math.min(idealMainColX, maxAllowedMainColX));
+        if (cachedMainColX + scaledMain > maxRight) {
+          cachedMainColX = Math.max(minLeft, maxRight - scaledMain);
+        }
       }
 
-      let maxNatW = 0;
-      for (const elPin of allPins) {
-        maxNatW = Math.max(maxNatW, elPin.offsetWidth || 0);
+      // Position EVERY wrap & TP/SL pin relative to the single locked cachedMainColX
+      for (const w of renderedWraps) {
+        const chipsW = Math.round((w._chipCount || 0) * CHIP_PITCH * cachedScale);
+        const leftPx = Math.max(minLeft, cachedMainColX - chipsW);
+        const leftStr = `${leftPx}px`;
+        if (w.style.left !== leftStr) w.style.left = leftStr;
       }
-      const sc = maxNatW > maxPlotW ? Math.max(0.76, maxPlotW / maxNatW) : 1;
-      root.style.setProperty("--pin-sc", sc.toFixed(3));
-
-      for (const elPin of allPins) {
-        const desired = Number(elPin.dataset.desiredLeft || fixedLeft);
-        const scaledW = Math.ceil((elPin.offsetWidth || 0) * sc);
-        const safeLeft = Math.max(minLeft, Math.min(desired, maxRight - scaledW));
-        elPin.style.left = `${Math.round(safeLeft)}px`;
+      const mainLeftStr = `${cachedMainColX}px`;
+      for (const p of renderedTpsl) {
+        if (p.style.left !== mainLeftStr) p.style.left = mainLeftStr;
       }
     } else {
-      lastColKey = "";
+      lastLayoutSig = "";
     }
 
     Array.from(root.children).forEach((child) => {
@@ -469,7 +534,7 @@
 
   function attach(overlayBridge) {
     B = overlayBridge;
-    lastColKey = "";
+    lastLayoutSig = "";
     render();
   }
 

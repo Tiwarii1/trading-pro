@@ -979,6 +979,7 @@
   // --- Bottom Selected Position / Confirm TP-SL Bar ---
   function updateBottomMode() {
     const pos = selectedPosId ? state.positions.find((p) => p.id === selectedPosId) : null;
+    document.body.classList.toggle("tp-pos-selected", Boolean(pos));
     const tradeBar = document.querySelector(".trade-bar");
     const infoStrip = document.querySelector(".info-strip");
     const panel = $("pos-bottom-panel");
@@ -997,7 +998,7 @@
     tradeBar.style.display = "none";
     infoStrip.style.display = "none";
     topStrip.classList.remove("show");
-    actionBar.style.display = "none";
+    actionBar.style.display = "flex";
 
     const c = cfg(pos.symbol);
     const pnl = calcPosPnL(pos);
