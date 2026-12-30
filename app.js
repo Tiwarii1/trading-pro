@@ -1944,8 +1944,9 @@
 
     const fee = (state.lots * c.feePerLot).toFixed(2);
     const margin = bid ? calcMargin(state.lots, ask).toFixed(2) : "0.00";
-    $("info-text").textContent =
-      `Spread: ${c.spread.toFixed(2)} | Fees: ~ ${fee} ${state.currency} | Margin: ${margin} ${state.currency} (1:${state.leverage})`;
+    if (!window.OrderInfoEngine && $("info-text")) {
+      $("info-text").textContent = `Spread: ${c.spread.toFixed(2)} | Fees: ~ ${fee} ${state.currency} | Margin: ${margin} ${state.currency} (1:${state.leverage})`;
+    }
 
     updateLiveDrawerNumbers();
   }
