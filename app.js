@@ -20,14 +20,92 @@
     }
   };
 
-  const TF_SEC = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600 };
-  const TF_SHORT = { "1m": "1", "3m": "3", "5m": "5", "15m": "15", "30m": "30", "1h": "60" };
+  const TF_SEC = {
+    "1s": 1, "5s": 5, "10s": 10, "30s": 30, "45s": 45,
+    "1m": 60, "2m": 120, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "45m": 2700,
+    "1h": 3600, "2h": 7200, "3h": 10800, "4h": 14400,
+    "1d": 86400, "1w": 604800
+  };
+  const TF_SHORT = {
+    "1s": "1s", "5s": "5s", "10s": "10s", "30s": "30s", "45s": "45s",
+    "1m": "1", "2m": "2", "3m": "3", "5m": "5", "15m": "15", "30m": "30", "45m": "45",
+    "1h": "1h", "2h": "2h", "3h": "3h", "4h": "4h",
+    "1d": "D", "1w": "W"
+  };
+  const INTERVAL_SECTIONS = [
+    {
+      title: "SECONDS",
+      items: [
+        { id: "1s", label: "1 second" },
+        { id: "5s", label: "5 seconds" },
+        { id: "10s", label: "10 seconds" },
+        { id: "30s", label: "30 seconds" },
+        { id: "45s", label: "45 seconds" }
+      ]
+    },
+    {
+      title: "MINUTES",
+      items: [
+        { id: "1m", label: "1 minute" },
+        { id: "2m", label: "2 minutes" },
+        { id: "3m", label: "3 minutes" },
+        { id: "5m", label: "5 minutes" },
+        { id: "15m", label: "15 minutes" },
+        { id: "30m", label: "30 minutes" },
+        { id: "45m", label: "45 minutes" }
+      ]
+    },
+    {
+      title: "HOURS",
+      items: [
+        { id: "1h", label: "1 hour" },
+        { id: "2h", label: "2 hours" },
+        { id: "3h", label: "3 hours" },
+        { id: "4h", label: "4 hours" }
+      ]
+    },
+    {
+      title: "DAYS",
+      items: [
+        { id: "1d", label: "1 day" },
+        { id: "1w", label: "1 week" }
+      ]
+    }
+  ];
+  const BINANCE_NATIVE_TF = new Set(["1s", "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w"]);
+
+  function registerIntervalId(id) {
+    const m = /^(d+)([smhdw])$/.exec(String(id || "").trim().toLowerCase());
+    if (!m) return null;
+    const n = parseInt(m[1], 10);
+    const u = m[2];
+    if (!n || n <= 0) return null;
+    const mult = u === "s" ? 1 : u === "m" ? 60 : u === "h" ? 3600 : u === "d" ? 86400 : 604800;
+    const norm = `${n}${u}`;
+    TF_SEC[norm] = n * mult;
+    TF_SHORT[norm] = u === "m" ? String(n) : u === "d" ? (n === 1 ? "D" : `${n}D`) : u === "w" ? (n === 1 ? "W" : `${n}W`) : norm;
+    return norm;
+  }
+
+  function intervalFullLabel(id) {
+    for (const sec of INTERVAL_SECTIONS) {
+      const f = sec.items.find((x) => x.id === id);
+      if (f) return f.label;
+    }
+    const m = /^(d+)([smhdw])$/.exec(id);
+    if (!m) return id;
+    const n = parseInt(m[1], 10);
+    const names = { s: "second", m: "minute", h: "hour", d: "day", w: "week" };
+    return `${n} ${names[m[2]]}${n > 1 ? "s" : ""}`;
+  }
   const SPEEDS = [1, 2, 5, 10];
   const STORAGE_KEY = "trading_pro_prefs_v55";
 
   const DEFAULT_STATE = {
     symbol: "BTCUSDT",
     tf: "3m",
+    favIntervals: ["1m", "3m", "5m", "15m", "30m", "1h"],
+    customIntervals: [],
     lots: 1.00,
     balance: 157.12,
     currency: "USD",
@@ -100,6 +178,8 @@
         lines: { ...DEFAULT_STATE.lines, ...(saved.lines || {}) },
         showOnChart: { ...DEFAULT_STATE.showOnChart, ...(saved.showOnChart || {}) },
         autoSLTP: { ...DEFAULT_STATE.autoSLTP, ...(saved.autoSLTP || {}) },
+        favIntervals: Array.isArray(saved.favIntervals) && saved.favIntervals.length ? saved.favIntervals : [...DEFAULT_STATE.favIntervals],
+        customIntervals: Array.isArray(saved.customIntervals) ? saved.customIntervals : [],
         positions: Array.isArray(saved.positions) ? saved.positions : [],
         history: Array.isArray(saved.history) ? saved.history : []
       };
@@ -113,6 +193,9 @@
   }
 
   const state = loadState();
+  (state.customIntervals || []).forEach(registerIntervalId);
+  (state.favIntervals || []).forEach(registerIntervalId);
+  registerIntervalId(state.tf);
 
   const replay = {
     active: false,
@@ -273,6 +356,8 @@
   function closeSheet() {
     activeDrawerTab = null;
     $("sheet-backdrop").classList.remove("open");
+    const chv = $("btn-tf-dropdown");
+    if (chv) chv.classList.remove("open");
   }
   $("sheet-backdrop").addEventListener("click", (e) => {
     if (e.target === $("sheet-backdrop")) closeSheet();
@@ -592,10 +677,17 @@
     $("lpb-price").textContent = fmtComma(lastPrice);
     const timerEl = $("lpb-timer");
     if (state.labels.countdown) {
-      const tfSec = TF_SEC[state.tf];
+      const tfSec = TF_SEC[state.tf] || 60;
       const nowSec = Math.floor(currentClockMs() / 1000);
       const rem = Math.max(0, (tfSec - 1) - (nowSec % tfSec));
-      timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+      if (rem >= 3600) {
+        const hh = String(Math.floor(rem / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
+        const ss = String(rem % 60).padStart(2, "0");
+        timerEl.textContent = `${hh}:${mm}:${ss}`;
+      } else {
+        timerEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+      }
       timerEl.style.display = "block";
     } else {
       timerEl.style.display = "none";
@@ -1294,7 +1386,23 @@
   }
 
   // --- Binance Vision Public Data Fetchers ---
-  async function fetchKlines(symbol, interval, limit = 300, endTime = null, startTime = null) {
+  function aggregateBars(rawBars, bucketSec) {
+    const out = [];
+    for (const b of rawBars) {
+      const t = Math.floor(b.time / bucketSec) * bucketSec;
+      const last = out[out.length - 1];
+      if (!last || last.time !== t) {
+        out.push({ time: t, open: b.open, high: b.high, low: b.low, close: b.close });
+      } else {
+        if (b.high > last.high) last.high = b.high;
+        if (b.low < last.low) last.low = b.low;
+        last.close = b.close;
+      }
+    }
+    return out;
+  }
+
+  async function fetchRawKlines(symbol, interval, limit = 300, endTime = null, startTime = null) {
     const bases = [
       "https://data-api.binance.vision/api/v3/klines",
       "https://api.binance.com/api/v3/klines"
@@ -1319,6 +1427,23 @@
       } catch {}
     }
     return [];
+  }
+
+  async function fetchKlines(symbol, interval, limit = 300, endTime = null, startTime = null) {
+    if (BINANCE_NATIVE_TF.has(interval)) {
+      return fetchRawKlines(symbol, interval, limit, endTime, startTime);
+    }
+    const tfSec = TF_SEC[interval] || 60;
+    let base = "1m", factor = Math.max(1, Math.round(tfSec / 60));
+    if (tfSec < 60) { base = "1s"; factor = Math.max(1, tfSec); }
+    else if (tfSec >= 86400) { base = "1d"; factor = Math.max(1, Math.round(tfSec / 86400)); }
+    else if (tfSec >= 3600 && tfSec % 3600 === 0) { base = "1h"; factor = Math.max(1, Math.round(tfSec / 3600)); }
+
+    const rawLimit = Math.min(1000, Math.max(limit * factor, 300));
+    const raw = await fetchRawKlines(symbol, base, rawLimit, endTime, startTime);
+    if (!raw.length) return [];
+    const agg = aggregateBars(raw, tfSec);
+    return agg.length > limit ? agg.slice(-limit) : agg;
   }
 
   async function fetchAggTrades(symbol, { startTime = null, fromId = null, limit = 1000 } = {}) {
@@ -1440,6 +1565,7 @@
     lastPrice = bars[bars.length - 1].close;
     symbolPrices[state.symbol] = lastPrice;
     prevClose = bars.length > 1 ? bars[bars.length - 2].close : lastPrice;
+    chart.applyOptions({ timeScale: { secondsVisible: (TF_SEC[state.tf] || 60) < 60 } });
     setSeriesData(bars);
     chart.timeScale().scrollToRealTime();
     updatePriceLines();
@@ -2374,26 +2500,123 @@
   $("btn-sell").onclick = () => requestOrder("SELL");
   $("btn-buy").onclick = () => requestOrder("BUY");
 
-  document.querySelectorAll(".tf-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tf === state.tf);
-    btn.onclick = () => {
-      state.tf = btn.dataset.tf;
-      document.querySelectorAll(".tf-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      saveState();
-      if (replay.active && replay.simClockMs) {
-        const wasPlaying = replay.playing;
-        startReplayAtMs(replay.simClockMs).then(() => {
-          if (wasPlaying) {
-            replay.playing = true;
-            replay.lastFrameMs = performance.now();
-            updateReplayUI();
-          }
-        });
-      } else {
-        loadChart();
-      }
-    };
-  });
+  function selectTimeframe(tfId) {
+    const norm = registerIntervalId(tfId);
+    if (!norm) return;
+    state.tf = norm;
+    saveState();
+    renderTimeframeBar();
+    if (replay.active && replay.simClockMs) {
+      const wasPlaying = replay.playing;
+      startReplayAtMs(replay.simClockMs).then(() => {
+        if (wasPlaying) {
+          replay.playing = true;
+          replay.lastFrameMs = performance.now();
+          updateReplayUI();
+        }
+      });
+    } else {
+      loadChart();
+    }
+  }
+
+  function renderTimeframeBar() {
+    const strip = $("tf-strip");
+    if (!strip) return;
+    const favs = [...new Set(state.favIntervals || ["1m", "3m", "5m", "15m", "30m", "1h"])];
+    const list = favs.includes(state.tf) ? favs : [...favs, state.tf];
+    list.sort((a, b) => (TF_SEC[a] || 60) - (TF_SEC[b] || 60));
+
+    strip.innerHTML = list.map((id) =>
+      `<button class="tf-btn ${id === state.tf ? "active" : ""}" data-tf="${id}">${id}</button>`
+    ).join("");
+
+    strip.querySelectorAll(".tf-btn").forEach((btn) => {
+      btn.onclick = () => selectTimeframe(btn.dataset.tf);
+    });
+  }
+
+  function openIntervalSheet() {
+    const chv = $("btn-tf-dropdown");
+    if (chv) chv.classList.add("open");
+
+    const starSvg = (filled) => filled
+      ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`
+      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
+
+    const favSet = new Set(state.favIntervals || []);
+    const customList = (state.customIntervals || []).filter((id) => !INTERVAL_SECTIONS.some((s) => s.items.some((x) => x.id === id)));
+
+    const renderSection = (title, items) => `
+      <div class="iv-cat">${title}</div>
+      ${items.map((it) => `
+        <div class="iv-row ${state.tf === it.id ? "active" : ""}">
+          <button class="iv-row-main" data-iv="${it.id}">${it.label}</button>
+          <button class="iv-star-btn ${favSet.has(it.id) ? "on" : ""}" data-star="${it.id}" aria-label="Favorite">${starSvg(favSet.has(it.id))}</button>
+        </div>
+      `).join("")}
+      <div class="sheet-sep"></div>
+    `;
+
+    openSheet(`
+      <button id="btn-iv-add-toggle" class="iv-add-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Add custom interval...</span>
+      </button>
+      <div id="iv-custom-box" class="iv-custom-box">
+        <input id="iv-cust-num" type="number" min="1" max="999" value="10" />
+        <select id="iv-cust-unit">
+          <option value="s">Seconds</option>
+          <option value="m" selected>Minutes</option>
+          <option value="h">Hours</option>
+          <option value="d">Days</option>
+        </select>
+        <button id="iv-cust-save" class="iv-custom-add">Add</button>
+      </div>
+      ${customList.length ? renderSection("CUSTOM", customList.map((id) => ({ id, label: intervalFullLabel(id) }))) : ""}
+      ${INTERVAL_SECTIONS.map((sec) => renderSection(sec.title, sec.items)).join("")}
+    `, (sh) => {
+      sh.querySelector("#btn-iv-add-toggle").onclick = () => {
+        const box = sh.querySelector("#iv-custom-box");
+        box.classList.toggle("open");
+        if (box.classList.contains("open")) sh.querySelector("#iv-cust-num").focus();
+      };
+      sh.querySelector("#iv-cust-save").onclick = () => {
+        const n = parseInt(sh.querySelector("#iv-cust-num").value, 10);
+        const u = sh.querySelector("#iv-cust-unit").value;
+        if (!n || n <= 0) { showToast("Valid number enter karein"); return; }
+        const id = registerIntervalId(`${n}${u}`);
+        if (!id) return;
+        if (!state.customIntervals.includes(id)) state.customIntervals.push(id);
+        if (!state.favIntervals.includes(id)) state.favIntervals.push(id);
+        saveState();
+        closeSheet();
+        selectTimeframe(id);
+        showToast(`Added ${intervalFullLabel(id)}`);
+      };
+      sh.querySelectorAll("[data-iv]").forEach((b) => b.onclick = () => {
+        closeSheet();
+        selectTimeframe(b.dataset.iv);
+      });
+      sh.querySelectorAll("[data-star]").forEach((b) => b.onclick = (e) => {
+        e.stopPropagation();
+        const id = b.dataset.star;
+        if (favSet.has(id)) {
+          if (state.favIntervals.length <= 1) { showToast("Kam se kam 1 interval favorite rakhein"); return; }
+          state.favIntervals = state.favIntervals.filter((x) => x !== id);
+        } else {
+          state.favIntervals.push(id);
+        }
+        saveState();
+        renderTimeframeBar();
+        openIntervalSheet();
+      });
+    });
+  }
+
+  const tfDropBtn = $("btn-tf-dropdown");
+  if (tfDropBtn) tfDropBtn.onclick = openIntervalSheet;
+  renderTimeframeBar();
 
   $("btn-candle-style").onclick = () => {
     const styles = ["candles", "hollow", "line", "area"];

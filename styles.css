@@ -3512,3 +3512,249 @@ html, body {
 #btn-replay.active {
   color: #ffd900;
 }
+
+/* ==========================================================================
+   Step 6.8: Uncompressed Scrollable Action Bar, Exact TV Icons & Interval Sheet
+   ========================================================================== */
+.action-bar {
+  height: 44px;
+  padding: 0 6px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border-top: 1px solid #141d24;
+  border-bottom: 1px solid #141d24;
+  overflow: hidden;
+}
+
+#btn-toggle-drawbar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: 2px;
+}
+
+.action-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 12px;
+}
+
+.action-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tf-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tf-btn {
+  flex-shrink: 0;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: #cfd8e0;
+  padding: 6px 8px;
+  border-radius: 5px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tf-btn.active {
+  background: #142330;
+  color: #e5c130;
+  font-weight: 500;
+}
+
+.tf-chev-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: #b7c4cf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin-right: 6px;
+}
+
+.tf-chev-btn svg {
+  transition: transform 0.16s ease;
+}
+
+.tf-chev-btn.open svg {
+  transform: rotate(180deg);
+}
+
+.action-icons-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.tv-top-icon-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #d3dce4;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tv-top-icon-btn:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tv-top-icon-btn svg {
+  display: block;
+}
+
+#btn-replay.active {
+  color: #ffd900;
+}
+
+/* Exact TradingView Interval Selector Sheet */
+.iv-add-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #e9f0f5;
+  padding: 13px 18px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  border-bottom: 1px solid #1e2a33;
+}
+
+.iv-add-btn:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.iv-custom-box {
+  display: none;
+  padding: 12px 18px 14px;
+  border-bottom: 1px solid #1e2a33;
+  background: #10171d;
+  gap: 8px;
+  align-items: center;
+}
+
+.iv-custom-box.open {
+  display: flex;
+}
+
+.iv-custom-box input,
+.iv-custom-box select {
+  height: 38px;
+  border-radius: 6px;
+  border: 1px solid #2b3a46;
+  background: #172129;
+  color: #eef3f7;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.iv-custom-box input {
+  width: 78px;
+}
+
+.iv-custom-box select {
+  flex: 1;
+}
+
+.iv-custom-add {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: none;
+  background: #2962ff;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iv-cat {
+  padding: 14px 18px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.7px;
+  color: #8796a3;
+  text-transform: uppercase;
+}
+
+.iv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 18px;
+  height: 48px;
+}
+
+.iv-row.active {
+  background: rgba(41, 98, 255, 0.14);
+}
+
+.iv-row-main {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #edf3f7;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.iv-row.active .iv-row-main {
+  color: #4dabf7;
+  font-weight: 500;
+}
+
+.iv-star-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #8a99a6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.iv-star-btn.on {
+  color: #f5a623;
+}
