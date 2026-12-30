@@ -5486,3 +5486,98 @@ body.tp-pos-selected .oi-footer-bar {
   letter-spacing: -0.04px !important;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ==========================================================================
+   Step 9.2: Exness Order Information Drawer Styling (Yellow Info Tooltips)
+   ========================================================================== */
+.oi-drawer {
+  padding: 6px 18px 20px !important;
+  color: #edf3f8 !important;
+}
+
+.oi-drawer-title {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: #f4f7fa !important;
+  margin: 4px 0 18px !important;
+  letter-spacing: -0.2px !important;
+}
+
+.oi-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 13px 0 !important;
+  gap: 12px !important;
+}
+
+.oi-row.oi-row-fees {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+
+.oi-row-main {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.oi-lbl {
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #c5d0d9 !important;
+}
+
+.oi-sub {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #8f9ea9 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oi-val-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.oi-val {
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #edf3f8 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oi-tip-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #f5c518 !important;
+  cursor: pointer !important;
+}
+
+.oi-tip-box {
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #17212b;
+  border: 1px solid #263544;
+  color: #c5d0d9;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.oi-tip-box.show {
+  display: block;
+}
+
+.oi-footer-bar.oi-footer-error .oi-footer-fit {
+  color: #f04438 !important;
+}

@@ -6,7 +6,7 @@
 
   const SYMBOLS = {
     BTCUSDT: {
-      short: "BTC", name: "Bitcoin / USD", decimals: 2, spread: 0.95, contractSize: 1, feePerLot: 4.95,
+      short: "BTC", name: "Bitcoin / USD", decimals: 2, spread: 0.95, contractSize: 1, feePerLot: 4.00,
       coinBg: "#f7931a", coinColor: "#ffffff", coinHtml: "&#8383;"
     },
     ETHUSDT: {
