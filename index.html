@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Trading Pro</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="stylesheet" href="./styles.css?v=24" />
 </head>
 <body>
   <div class="app">
@@ -103,11 +103,13 @@
         </svg>
       </button>
       <button id="btn-replay" class="replay-btn" title="Bar Replay" aria-label="Bar Replay">
-        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="13.5 20.5 4.5 14 13.5 7.5 13.5 20.5"/>
-          <polygon points="23.5 20.5 14.5 14 23.5 7.5 23.5 20.5"/>
-        </svg>
-      </button>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.75" y="3.75" width="7" height="7" rx="1.65"/>
+        <rect x="13.25" y="3.75" width="7" height="7" rx="1.65"/>
+        <rect x="3.75" y="13.25" width="7" height="7" rx="1.65"/>
+        <rect x="13.25" y="13.25" width="7" height="7" rx="1.65"/>
+      </svg>
+    </button>
     </div>
 
     <!-- 3. Workspace -->
@@ -388,7 +390,7 @@
   </div>
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=23"></script>
+  <script src="./app.js?v=24"></script>
   <script src="./drawings.js?v=22"></script>
   <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body>

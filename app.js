@@ -2419,7 +2419,7 @@
   };
   $("btn-replay-hide").onclick = () => {
     $("replay-dock").classList.remove("open");
-    showToast("Replay hidden (tap << to show)");
+    showToast("Replay hidden (tap icon to show)");
   };
   document.querySelectorAll("[data-jump]").forEach((btn) => {
     btn.onclick = () => {

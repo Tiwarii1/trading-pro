@@ -3497,3 +3497,18 @@ html, body {
   font-size: 16.5px;
   font-weight: 500;
 }
+
+/* Exact 2x2 Template Icon Style for #btn-replay */
+#btn-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cfd8e0;
+  padding: 4px 6px;
+}
+#btn-replay svg {
+  display: block;
+}
+#btn-replay.active {
+  color: #ffd900;
+}
