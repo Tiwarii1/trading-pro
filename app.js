@@ -1403,7 +1403,7 @@
   }
 
   async function fetchRawKlines(symbol, interval, limit = 300, endTime = null, startTime = null) {
-    const fetchJson = async (url, timeoutMs = 5000) => {
+    const fetchJson = async (url, timeoutMs = 4500) => {
       const ctrl = new AbortController();
       const tid = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -1419,12 +1419,6 @@
 
     const symUp = String(symbol || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const baseAsset = symUp.replace(/(USDT|USDC|USD)$/, "") || "BTC";
-    const cacheKey = "tp_kline_cache_" + symUp + "_" + interval;
-
-    const saveCache = (arr) => {
-      if (endTime !== null || startTime !== null || !arr || !arr.length) return;
-      try { localStorage.setItem(cacheKey, JSON.stringify(arr.slice(-260))); } catch {}
-    };
 
     const cleanBars = (arr) => {
       if (!Array.isArray(arr) || !arr.length) return null;
@@ -1439,107 +1433,92 @@
       return dedup.length ? dedup : null;
     };
 
-    // Provider 1: Binance Vision CDN
-    const tryBinance = async () => {
-      let url = "https://data-api.binance.vision/api/v3/klines?symbol=" + encodeURIComponent(symUp) + "&interval=" + encodeURIComponent(interval) + "&limit=" + limit;
-      if (startTime !== null) url += "&startTime=" + startTime;
-      if (endTime !== null) url += "&endTime=" + endTime;
-      const raw = await fetchJson(url, 4500);
-      if (!Array.isArray(raw) || !raw.length) throw new Error("binance-empty");
-      const barsOut = cleanBars(raw.map((k) => ({
-        time: Math.floor(k[0] / 1000),
-        open: parseFloat(k[1]),
-        high: parseFloat(k[2]),
-        low: parseFloat(k[3]),
-        close: parseFloat(k[4])
-      })));
-      if (!barsOut) throw new Error("binance-invalid");
-      return barsOut;
+    // Exact same Binance exchange across official CDN/mirror endpoints (100% identical OHLCV)
+    const fetchBinanceOnly = async () => {
+      const mirrors = [
+        "https://data-api.binance.vision/api/v3/klines",
+        "https://api1.binance.com/api/v3/klines",
+        "https://api3.binance.com/api/v3/klines",
+        "https://api.binance.com/api/v3/klines"
+      ];
+      const reqs = mirrors.map(async (base) => {
+        let url = base + "?symbol=" + encodeURIComponent(symUp) + "&interval=" + encodeURIComponent(interval) + "&limit=" + limit;
+        if (startTime !== null) url += "&startTime=" + startTime;
+        if (endTime !== null) url += "&endTime=" + endTime;
+        const raw = await fetchJson(url, 4200);
+        if (!Array.isArray(raw) || !raw.length) throw new Error("empty");
+        const parsed = cleanBars(raw.map((k) => ({
+          time: Math.floor(k[0] / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4])
+        })));
+        if (!parsed) throw new Error("invalid");
+        return parsed;
+      });
+      return await Promise.any(reqs);
     };
 
-    // Provider 2: CryptoCompare (Unblocked in India + full CORS + history support)
-    const tryCryptoCompare = async () => {
+    // Strict Single Backup Exchange (used ONLY if all Binance mirrors are blocked)
+    const fetchBackupSingle = async () => {
       const m = /^([0-9]+)([mhdw])$/.exec(String(interval || "1m").toLowerCase());
-      if (!m) throw new Error("cc-unsupported-tf");
+      if (!m) throw new Error("unsupported-tf");
       const n = parseInt(m[1], 10), u = m[2];
       let ep = "histominute", agg = n;
       if (u === "h") { ep = "histohour"; agg = n; }
       else if (u === "d") { ep = "histoday"; agg = n; }
       else if (u === "w") { ep = "histoday"; agg = n * 7; }
       const fsym = baseAsset === "XAU" || baseAsset === "GOLD" ? "PAXG" : baseAsset;
-      const tsym = "USD";
       const reqLim = Math.min(2000, Math.max(limit, 120));
-      let url = "https://min-api.cryptocompare.com/data/v2/" + ep + "?fsym=" + encodeURIComponent(fsym) + "&tsym=" + tsym + "&limit=" + reqLim + "&aggregate=" + agg;
+      let url = "https://min-api.cryptocompare.com/data/v2/" + ep + "?fsym=" + encodeURIComponent(fsym) + "&tsym=USD&limit=" + reqLim + "&aggregate=" + agg;
       if (endTime !== null) url += "&toTs=" + Math.floor(endTime / 1000);
       const data = await fetchJson(url, 5000);
       const rows = data && data.Data && Array.isArray(data.Data.Data) ? data.Data.Data : null;
-      if (!rows || !rows.length) throw new Error("cc-empty");
-      const barsOut = cleanBars(rows.map((r) => ({
+      if (!rows || !rows.length) throw new Error("backup-empty");
+      const parsed = cleanBars(rows.map((r) => ({
         time: Number(r.time),
         open: Number(r.open),
         high: Number(r.high),
         low: Number(r.low),
         close: Number(r.close)
       })));
-      if (!barsOut) throw new Error("cc-invalid");
-      return barsOut.slice(-limit);
+      if (!parsed) throw new Error("backup-invalid");
+      return parsed.slice(-limit);
     };
 
-    // Provider 3: Coinbase Exchange (Unblocked in India + full CORS)
-    const tryCoinbase = async () => {
-      const granMap = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "6h": 21600, "1d": 86400 };
-      const gran = granMap[interval];
-      if (!gran || endTime !== null || startTime !== null) throw new Error("cb-skip");
-      const prod = (baseAsset === "XAU" || baseAsset === "GOLD" ? "PAXG" : baseAsset) + "-USD";
-      const raw = await fetchJson("https://api.exchange.coinbase.com/products/" + encodeURIComponent(prod) + "/candles?granularity=" + gran, 4800);
-      if (!Array.isArray(raw) || !raw.length) throw new Error("cb-empty");
-      const barsOut = cleanBars(raw.map((k) => ({
-        time: Number(k[0]),
-        low: Number(k[1]),
-        high: Number(k[2]),
-        open: Number(k[3]),
-        close: Number(k[4])
-      })));
-      if (!barsOut) throw new Error("cb-invalid");
-      return barsOut.slice(-limit);
-    };
+    const provider = window.__TP_LOCKED_EXCHANGE || null;
 
-    // Provider 4: Kraken Public API (Unblocked in India + full CORS)
-    const tryKraken = async () => {
-      const kMap = { "1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440, "1w": 10080 };
-      const kInt = kMap[interval];
-      if (!kInt || endTime !== null || startTime !== null) throw new Error("kr-skip");
-      const pMap = { BTC: "XBTUSD", ETH: "ETHUSD", SOL: "SOLUSD", PAXG: "PAXGUSD", XAU: "PAXGUSD", EUR: "EURUSD" };
-      const pair = pMap[baseAsset] || (baseAsset + "USD");
-      const data = await fetchJson("https://api.kraken.com/0/public/OHLC?pair=" + encodeURIComponent(pair) + "&interval=" + kInt, 4800);
-      const resObj = data && data.result ? data.result : null;
-      const key = resObj ? Object.keys(resObj).find((k) => k !== "last" && Array.isArray(resObj[k])) : null;
-      if (!key || !resObj[key].length) throw new Error("kr-empty");
-      const barsOut = cleanBars(resObj[key].map((k) => ({
-        time: Number(k[0]),
-        open: parseFloat(k[1]),
-        high: parseFloat(k[2]),
-        low: parseFloat(k[3]),
-        close: parseFloat(k[4])
-      })));
-      if (!barsOut) throw new Error("kr-invalid");
-      return barsOut.slice(-limit);
-    };
+    // 1. Always prefer Binance (or stick strictly to Binance if locked)
+    if (!provider || provider === "binance") {
+      try {
+        const bBars = await fetchBinanceOnly();
+        window.__TP_LOCKED_EXCHANGE = "binance";
+        if (endTime === null && startTime === null) {
+          try { localStorage.setItem("tp_kline_binance_" + symUp + "_" + interval, JSON.stringify(bBars.slice(-260))); } catch {}
+        }
+        return bBars;
+      } catch {
+        if (provider === "binance") {
+          // Never mix another exchange into an active Binance session
+          try {
+            const c = JSON.parse(localStorage.getItem("tp_kline_binance_" + symUp + "_" + interval) || "[]");
+            if (Array.isArray(c) && c.length && endTime === null && startTime === null) return c;
+          } catch {}
+        }
+      }
+    }
 
-    // Race all unblocked providers in parallel — fastest response wins immediately!
+    // 2. Fallback ONLY if Binance is completely unreachable -> lock entire session to single backup
     try {
-      const winner = await Promise.any([tryBinance(), tryCryptoCompare(), tryCoinbase(), tryKraken()]);
-      saveCache(winner);
-      return winner;
+      const fbBars = await fetchBackupSingle();
+      if (window.__TP_LOCKED_EXCHANGE !== "cryptocompare") {
+        window.__TP_LOCKED_EXCHANGE = "cryptocompare";
+        try { if (typeof showToast === "function") showToast("Binance blocked • Locked to Backup Feed"); } catch {}
+      }
+      return fbBars;
     } catch {}
 
-    // Final instant cache fallback
-    if (endTime === null && startTime === null) {
-      try {
-        const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
-        if (Array.isArray(cached) && cached.length) return cached;
-      } catch {}
-    }
     return [];
   }
 
@@ -2937,4 +2916,87 @@
       };
     }
   }, 7500);
+
+  // --- __TP_SINGLE_EXCHANGE_WATCHDOG: Same-exchange live tick fallback + retry ---
+  let __tpLastErr = "";
+  window.addEventListener("error", (ev) => { __tpLastErr = ev && ev.message ? ev.message : "JS error"; });
+  window.addEventListener("unhandledrejection", (ev) => { __tpLastErr = ev && ev.reason ? String(ev.reason.message || ev.reason) : "Async error"; });
+
+  let __prevPx = 0;
+  let __staleCount = 0;
+  setInterval(async () => {
+    try {
+      if (typeof replay !== "undefined" && replay && replay.active) return;
+      if (!Array.isArray(bars) || !bars.length || !mainSeries) return;
+      if (lastPrice && lastPrice !== __prevPx) {
+        __prevPx = lastPrice;
+        __staleCount = 0;
+        return;
+      }
+      __staleCount++;
+      if (__staleCount < 2) return; // Wait ~5s; only activate if WS is silent
+
+      const prov = window.__TP_LOCKED_EXCHANGE || "binance";
+      const c = typeof cfg === "function" ? cfg() : null;
+      const sym = String((c && (c.binanceSymbol || c.symbol)) || state.symbol || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      let px = NaN;
+
+      if (prov === "binance") {
+        // Strictly Binance price ONLY (same exchange as candles!)
+        const r = await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=" + encodeURIComponent(sym), { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          px = parseFloat(j && j.price);
+        }
+      } else {
+        // Strictly CryptoCompare price ONLY (same exchange as backup candles!)
+        const base = sym.replace(/(USDT|USDC|USD)$/, "") || "BTC";
+        const fsym = base === "XAU" || base === "GOLD" ? "PAXG" : base;
+        const r = await fetch("https://min-api.cryptocompare.com/data/price?fsym=" + encodeURIComponent(fsym) + "&tsyms=USD", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          px = Number(j && j.USD);
+        }
+      }
+
+      if (!Number.isFinite(px) || px <= 0) return;
+      const tfSec = TF_SEC[state.tf] || 60;
+      const bTime = Math.floor(Date.now() / 1000 / tfSec) * tfSec;
+      const last = bars[bars.length - 1];
+      if (last && last.time === bTime) {
+        last.close = px;
+        if (px > last.high) last.high = px;
+        if (px < last.low) last.low = px;
+        mainSeries.update(last);
+      } else {
+        const nb = { time: bTime, open: last ? last.close : px, high: px, low: px, close: px };
+        bars.push(nb);
+        mainSeries.update(nb);
+      }
+      lastPrice = px;
+      __prevPx = px;
+      if (typeof updateHeader === "function") updateHeader();
+      if (typeof updateOrderPanel === "function") updateOrderPanel();
+      if (typeof updateTradeFooter === "function") updateTradeFooter();
+    } catch {}
+  }, 2500);
+
+  // Never freeze forever on "Loading market data..."
+  setTimeout(() => {
+    const loader = [...document.querySelectorAll("div, span, button")].find(
+      (el) => el.children.length === 0 && /Loading market data/i.test(el.textContent)
+    );
+    if (!loader) return;
+    if (!Array.isArray(bars) || !bars.length) {
+      loader.style.pointerEvents = "auto";
+      loader.style.cursor = "pointer";
+      loader.textContent = __tpLastErr ? ("Err: " + __tpLastErr.slice(0, 44) + " • Tap retry") : "Feed slow • Tap to retry";
+      loader.onclick = () => {
+        loader.textContent = "Loading market data...";
+        window.__TP_LOCKED_EXCHANGE = null;
+        if (typeof loadChart === "function") loadChart();
+        else location.reload();
+      };
+    }
+  }, 7000);
 })();
