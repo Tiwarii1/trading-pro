@@ -75,15 +75,15 @@
   const BINANCE_NATIVE_TF = new Set(["1s", "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w"]);
 
   function registerIntervalId(id) {
-    const m = /^(d+)([smhdw])$/.exec(String(id || "").trim().toLowerCase());
+    const m = /^([0-9]+)([smhdw])$/.exec(String(id || "").trim().toLowerCase());
     if (!m) return null;
     const n = parseInt(m[1], 10);
     const u = m[2];
     if (!n || n <= 0) return null;
     const mult = u === "s" ? 1 : u === "m" ? 60 : u === "h" ? 3600 : u === "d" ? 86400 : 604800;
-    const norm = `${n}${u}`;
+    const norm = n + u;
     TF_SEC[norm] = n * mult;
-    TF_SHORT[norm] = u === "m" ? String(n) : u === "d" ? (n === 1 ? "D" : `${n}D`) : u === "w" ? (n === 1 ? "W" : `${n}W`) : norm;
+    TF_SHORT[norm] = u === "m" ? String(n) : u === "d" ? (n === 1 ? "D" : n + "D") : u === "w" ? (n === 1 ? "W" : n + "W") : norm;
     return norm;
   }
 
@@ -92,11 +92,11 @@
       const f = sec.items.find((x) => x.id === id);
       if (f) return f.label;
     }
-    const m = /^(d+)([smhdw])$/.exec(id);
+    const m = /^([0-9]+)([smhdw])$/.exec(String(id || "").trim().toLowerCase());
     if (!m) return id;
     const n = parseInt(m[1], 10);
     const names = { s: "second", m: "minute", h: "hour", d: "day", w: "week" };
-    return `${n} ${names[m[2]]}${n > 1 ? "s" : ""}`;
+    return n + " " + names[m[2]] + (n > 1 ? "s" : "");
   }
   const SPEEDS = [1, 2, 5, 10];
   const STORAGE_KEY = "trading_pro_prefs_v55";
@@ -349,7 +349,7 @@
   function openSheet(html, bindFn, drawerTab = null) {
     activeDrawerTab = drawerTab;
     const sh = $("sheet");
-    sh.innerHTML = `<div class="sheet-handle"></div>` + html;
+    sh.innerHTML = `<div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>` + html;
     $("sheet-backdrop").classList.add("open");
     if (bindFn) bindFn(sh);
   }
@@ -1436,8 +1436,10 @@
     const tfSec = TF_SEC[interval] || 60;
     let base = "1m", factor = Math.max(1, Math.round(tfSec / 60));
     if (tfSec < 60) { base = "1s"; factor = Math.max(1, tfSec); }
-    else if (tfSec >= 86400) { base = "1d"; factor = Math.max(1, Math.round(tfSec / 86400)); }
+    else if (tfSec >= 86400 && tfSec % 86400 === 0) { base = "1d"; factor = Math.max(1, Math.round(tfSec / 86400)); }
     else if (tfSec >= 3600 && tfSec % 3600 === 0) { base = "1h"; factor = Math.max(1, Math.round(tfSec / 3600)); }
+    else if (tfSec % 900 === 0) { base = "15m"; factor = Math.max(1, Math.round(tfSec / 900)); }
+    else if (tfSec % 300 === 0) { base = "5m"; factor = Math.max(1, Math.round(tfSec / 300)); }
 
     const rawLimit = Math.min(1000, Math.max(limit * factor, 300));
     const raw = await fetchRawKlines(symbol, base, rawLimit, endTime, startTime);
@@ -2533,6 +2535,9 @@
 
     strip.querySelectorAll(".tf-btn").forEach((btn) => {
       btn.onclick = () => selectTimeframe(btn.dataset.tf);
+      if (btn.classList.contains("active")) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      }
     });
   }
 
@@ -2607,9 +2612,11 @@
         } else {
           state.favIntervals.push(id);
         }
+        const prevTop = sh.scrollTop;
         saveState();
         renderTimeframeBar();
         openIntervalSheet();
+        $("sheet").scrollTop = prevTop;
       });
     });
   }
