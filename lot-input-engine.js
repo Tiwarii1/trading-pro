@@ -1,6 +1,6 @@
 /* ============================================================================
    Trading Pro — Modular Exness Inline Lot Input Engine (lot-input-engine.js)
-   Direct inline numeric typing • 0.01–200.00 validation • Smooth keypad lift
+   No Chrome autofill bar • Direct inline decimal typing • 0.01–200.00 live sync
    ============================================================================ */
 (() => {
   const MIN_LOT = 0.01;
@@ -31,6 +31,33 @@
     return clampRound(n).toFixed(2);
   }
 
+  function getEditorText() {
+    return inputEl ? (inputEl.textContent || "") : "";
+  }
+
+  function setCaretToEnd(el) {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    } catch {}
+  }
+
+  function setEditorText(txt, moveCaretEnd) {
+    if (!inputEl) return;
+    if (inputEl.textContent !== txt) {
+      inputEl.textContent = txt;
+    }
+    if (moveCaretEnd && document.activeElement === inputEl) {
+      setCaretToEnd(inputEl);
+    }
+  }
+
   function getStateLot() {
     const st = bridge && typeof bridge.getState === "function" ? bridge.getState() : null;
     if (st && Number.isFinite(st.lots) && st.lots >= MIN_LOT && st.lots <= MAX_LOT) {
@@ -59,12 +86,12 @@
       if (typeof bridge.saveState === "function") bridge.saveState();
     }
     if (legacyValEl) legacyValEl.textContent = clean.toFixed(2);
-    if (syncInputText && inputEl) inputEl.value = clean.toFixed(2);
+    if (syncInputText) setEditorText(clean.toFixed(2), true);
     setInvalidUI(false);
   }
 
   function sanitizeRaw(raw) {
-    let s = String(raw || "").replace(/,/g, ".").replace(/[^0-9.]/g, "");
+    let s = String(raw || "").replace(/[\r\n\s]/g, "").replace(/,/g, ".").replace(/[^0-9.]/g, "");
     const firstDot = s.indexOf(".");
     if (firstDot !== -1) {
       const before = s.slice(0, firstDot);
@@ -77,8 +104,11 @@
 
   function handleTyping() {
     if (!inputEl) return;
-    const cleaned = sanitizeRaw(inputEl.value);
-    if (inputEl.value !== cleaned) inputEl.value = cleaned;
+    const raw = getEditorText();
+    const cleaned = sanitizeRaw(raw);
+    if (raw !== cleaned) {
+      setEditorText(cleaned, true);
+    }
 
     if (cleaned === "" || cleaned === "." || cleaned === "0" || cleaned === "0." || cleaned === "0.0" || cleaned === "0.00") {
       setInvalidUI(true);
@@ -90,12 +120,11 @@
       return;
     }
 
-    // Valid on every keystroke -> instantly sync fees, margin & active Sell/Buy buttons
     commitLotToApp(num, false);
   }
 
   function stepLot(delta) {
-    const cur = isInvalid ? lastValidLot : (parseFloat(inputEl ? inputEl.value : "") || getStateLot());
+    const cur = isInvalid ? lastValidLot : (parseFloat(getEditorText()) || getStateLot());
     const next = clampRound(cur + delta);
     commitLotToApp(next, true);
   }
@@ -109,14 +138,13 @@
       if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
     };
 
-    // Capture click to prevent old app.js handlers from double-stepping
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopImmediatePropagation();
     }, true);
 
     btn.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); // Keep inline input focused if keypad is open (exact Exness behavior!)
+      e.preventDefault();
       e.stopImmediatePropagation();
       stepLot(delta);
       stopHold();
@@ -169,7 +197,6 @@
     const tradeRow = sellBtn.parentElement;
     if (!tradeRow) return false;
 
-    // Locate the middle Lots box sitting between #btn-sell and #btn-buy
     const box = [...tradeRow.children].find(
       (ch) => ch !== sellBtn && ch !== buyBtn && (/lots/i.test(ch.textContent) || ch.querySelectorAll("button").length >= 2)
     );
@@ -178,7 +205,6 @@
     lotBoxEl = box;
     lotBoxEl.classList.add("tp-lot-box");
 
-    // Block trade execution while lot input is invalid (exact Exness safety)
     [sellBtn, buyBtn].forEach((b) => {
       if (!b.dataset.tpLotGuard) {
         b.dataset.tpLotGuard = "1";
@@ -191,7 +217,6 @@
       }
     });
 
-    // Identify '-' and '+' buttons
     const btns = [...box.querySelectorAll("button")];
     minusBtn = btns.find((b) => /[-−]/.test(b.textContent.trim())) || btns[0] || null;
     plusBtn = btns.find((b) => /\+/.test(b.textContent.trim())) || btns[btns.length - 1] || null;
@@ -199,7 +224,6 @@
     if (minusBtn) minusBtn.classList.add("tp-lot-step-btn", "tp-lot-minus");
     if (plusBtn) plusBtn.classList.add("tp-lot-step-btn", "tp-lot-plus");
 
-    // Locate the center trigger / value container (everything except minus & plus)
     let centerEl = [...box.children].find((ch) => ch !== minusBtn && ch !== plusBtn);
     if (!centerEl) {
       centerEl = document.createElement("div");
@@ -207,14 +231,13 @@
       else box.appendChild(centerEl);
     }
 
-    // Preserve any legacy element IDs as hidden stubs so app.js NEVER throws null!
     const existingWithIds = [...centerEl.querySelectorAll("[id]")];
     if (centerEl.id) existingWithIds.unshift(centerEl);
     legacyValEl = existingWithIds.find((el) => el !== centerEl && /lot/i.test(el.id)) || existingWithIds.find((el) => el !== centerEl) || null;
 
     const preservedStubs = [];
     existingWithIds.forEach((el) => {
-      if (el === centerEl) return;
+      if (el === centerEl || el.id === "tp-lots-inline") return;
       const stub = document.createElement("span");
       stub.id = el.id;
       stub.hidden = true;
@@ -224,7 +247,6 @@
       preservedStubs.push(stub);
     });
 
-    // Cleanly rebuild center content as crisp Exness inline label + decimal input
     centerEl.classList.add("tp-lot-center");
     centerEl.innerHTML = "";
     preservedStubs.forEach((stEl) => centerEl.appendChild(stEl));
@@ -233,33 +255,32 @@
     lbl.className = "tp-lot-lbl";
     lbl.textContent = "Lots";
 
-    inputEl = document.createElement("input");
+    // Use contenteditable div (NOT <input>) so Chrome Android hides the Password/Card/Pin strip!
+    inputEl = document.createElement("div");
     inputEl.id = "tp-lots-inline";
     inputEl.className = "tp-lot-input";
-    inputEl.type = "text";
+    inputEl.setAttribute("contenteditable", "true");
+    inputEl.setAttribute("role", "textbox");
     inputEl.setAttribute("inputmode", "decimal");
     inputEl.setAttribute("enterkeyhint", "done");
-    inputEl.setAttribute("autocomplete", "off");
     inputEl.setAttribute("autocorrect", "off");
+    inputEl.setAttribute("autocapitalize", "off");
     inputEl.setAttribute("spellcheck", "false");
     inputEl.setAttribute("aria-label", "Volume in Lots");
 
     lastValidLot = getStateLot();
-    inputEl.value = formatLot(lastValidLot);
+    setEditorText(formatLot(lastValidLot), false);
 
     centerEl.appendChild(lbl);
     centerEl.appendChild(inputEl);
 
-    // Intercept clicks on center/box so old "Volume (Lots)" bottom sheet NEVER opens
     const focusInline = (e) => {
       if (minusBtn && minusBtn.contains(e.target)) return;
       if (plusBtn && plusBtn.contains(e.target)) return;
       e.stopImmediatePropagation();
       if (document.activeElement !== inputEl) {
         inputEl.focus();
-        // Place caret at end smoothly (like Exness video)
-        const len = inputEl.value.length;
-        try { inputEl.setSelectionRange(len, len); } catch {}
+        setTimeout(() => setCaretToEnd(inputEl), 0);
       }
     };
     centerEl.addEventListener("click", focusInline, true);
@@ -267,11 +288,14 @@
 
     inputEl.addEventListener("focus", () => {
       lotBoxEl.classList.add("tp-lot-focused");
-      // Trim trailing zero only? Keep exact value so user can edit freely like Exness
-      const len = inputEl.value.length;
-      setTimeout(() => {
-        try { inputEl.setSelectionRange(len, len); } catch {}
-      }, 0);
+      setTimeout(() => setCaretToEnd(inputEl), 0);
+    });
+
+    inputEl.addEventListener("beforeinput", (e) => {
+      if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") {
+        e.preventDefault();
+        inputEl.blur();
+      }
     });
 
     inputEl.addEventListener("input", handleTyping);
@@ -283,9 +307,16 @@
       }
     });
 
+    inputEl.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+      setEditorText(sanitizeRaw(txt), true);
+      handleTyping();
+    });
+
     inputEl.addEventListener("blur", () => {
       lotBoxEl.classList.remove("tp-lot-focused");
-      const num = parseFloat(sanitizeRaw(inputEl.value));
+      const num = parseFloat(sanitizeRaw(getEditorText()));
       if (!Number.isFinite(num) || num < MIN_LOT || num > MAX_LOT) {
         commitLotToApp(lastValidLot, true);
       } else {
@@ -300,14 +331,13 @@
     bindHoldButton(plusBtn, STEP);
     bindViewportLift();
 
-    // Sync if app.js externally changes state.lots (e.g. symbol change) while not focused
     setInterval(() => {
       if (!inputEl || document.activeElement === inputEl || isInvalid) return;
       const stLot = getStateLot();
-      const curDisp = parseFloat(inputEl.value);
+      const curDisp = parseFloat(getEditorText());
       if (Math.abs(stLot - curDisp) > 0.001) {
         lastValidLot = stLot;
-        inputEl.value = formatLot(stLot);
+        setEditorText(formatLot(stLot), false);
       }
     }, 600);
 

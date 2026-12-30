@@ -4883,3 +4883,14 @@ html.tp-kb-open .app {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Step 7.10: ContentEditable Inline Lot Field (Clean Single-Line, Zero Autofill Bar) */
+.tp-lot-input {
+  display: block !important;
+  min-height: 20px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  caret-color: #2f9cf4 !important;
+}

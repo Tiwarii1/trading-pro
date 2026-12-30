@@ -152,7 +152,7 @@
     if (st && Number.isFinite(st.lots) && st.lots > 0) return st.lots;
     const inlineInp = document.getElementById("tp-lots-inline");
     if (inlineInp) {
-      const n = parseFloat(inlineInp.value);
+      const n = parseFloat(inlineInp.value ?? inlineInp.textContent);
       if (Number.isFinite(n) && n > 0) return n;
     }
     const lotInp = document.getElementById("lots-input") || document.getElementById("lot-value") || document.querySelector(".lots-value, .lot-val");
