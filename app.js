@@ -2871,6 +2871,9 @@
   if (window.LiveSyncEngine && typeof window.LiveSyncEngine.attach === "function") {
     window.LiveSyncEngine.attach(window.__TP_APP_BRIDGE);
   }
+  if (window.LotInputEngine && typeof window.LotInputEngine.attach === "function") {
+    window.LotInputEngine.attach(window.__TP_APP_BRIDGE);
+  }
 
   // --- __TP_FEED_WATCHDOG: Never hang on Loading + REST live tick fallback ---
   let __lastErrMsg = "";

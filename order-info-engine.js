@@ -1,9 +1,9 @@
 /* ============================================================================
    Trading Pro — Modular Real-Time Order Information Engine (order-info-engine.js)
-   Direct live quote sync • Zero-overlap auto-fit footer • Editable actual fees
+   Exness-accurate fees • Zero-overlap auto-fit footer • Inline validation state
    ============================================================================ */
 (() => {
-  const PREFS_KEY = "tp_order_info_prefs_v1";
+  const PREFS_KEY = "tp_order_info_prefs_v2";
 
   const CURRENCY_META = {
     USD:  { code: "USD",  rate: 1,    decimals: 2 },
@@ -13,21 +13,21 @@
     INR:  { code: "INR",  rate: 84.5, decimals: 2 }
   };
 
-  // Instrument contract/pip/swap specs (spread & fees come live from exchange + prefs)
+  // Exness-accurate per-instrument fee, contract, pip & swap specs
   const INSTRUMENT_SPECS = {
-    XAU:    { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "per_lot", defaultPerLot: 11.0, defaultPct: 0.05 },
-    PAXG:   { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "pct",     defaultPerLot: 11.0, defaultPct: 0.10 },
-    GOLD:   { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "per_lot", defaultPerLot: 11.0, defaultPct: 0.05 },
-    BTC:    { contractSize: 1,      unit: "BTC",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -14.50, defaultFeeMode: "pct",     defaultPerLot: 4.0,  defaultPct: 0.10 },
-    ETH:    { contractSize: 1,      unit: "ETH",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -3.20,  defaultFeeMode: "pct",     defaultPerLot: 1.5,  defaultPct: 0.10 },
-    SOL:    { contractSize: 10,     unit: "SOL",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -1.10,  defaultFeeMode: "pct",     defaultPerLot: 0.8,  defaultPct: 0.10 },
-    EURUSD: { contractSize: 100000, unit: "EUR",      pipSize: 0.0001,  spreadDefault: 0.0001,  swapPerLot: -6.40,  defaultFeeMode: "per_lot", defaultPerLot: 7.0,  defaultPct: 0.01 },
-    GBPUSD: { contractSize: 100000, unit: "GBP",      pipSize: 0.0001,  spreadDefault: 0.00012, swapPerLot: -5.80,  defaultFeeMode: "per_lot", defaultPerLot: 7.0,  defaultPct: 0.01 },
-    USDJPY: { contractSize: 100000, unit: "USD",      pipSize: 0.01,    spreadDefault: 0.012,   swapPerLot: -4.20,  defaultFeeMode: "per_lot", defaultPerLot: 7.0,  defaultPct: 0.01 },
-    USTEC:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.80,    swapPerLot: -5.10,  defaultFeeMode: "spread",  defaultPerLot: 0.0,  defaultPct: 0.00 },
-    US100:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.80,    swapPerLot: -5.10,  defaultFeeMode: "spread",  defaultPerLot: 0.0,  defaultPct: 0.00 },
-    US30:   { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 1.20,    swapPerLot: -6.20,  defaultFeeMode: "spread",  defaultPerLot: 0.0,  defaultPct: 0.00 },
-    US500:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.30,    swapPerLot: -2.40,  defaultFeeMode: "spread",  defaultPerLot: 0.0,  defaultPct: 0.00 }
+    XAU:    { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "per_lot", defaultPerLot: 11.00, defaultPct: 0.03 },
+    PAXG:   { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "per_lot", defaultPerLot: 11.00, defaultPct: 0.03 },
+    GOLD:   { contractSize: 100,    unit: "Troy oz.", pipSize: 0.01,    spreadDefault: 0.02,    swapPerLot: -18.90, defaultFeeMode: "per_lot", defaultPerLot: 11.00, defaultPct: 0.03 },
+    BTC:    { contractSize: 1,      unit: "BTC",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -14.50, defaultFeeMode: "per_lot", defaultPerLot: 6.40,  defaultPct: 0.013 },
+    ETH:    { contractSize: 1,      unit: "ETH",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -3.20,  defaultFeeMode: "per_lot", defaultPerLot: 1.40,  defaultPct: 0.04 },
+    SOL:    { contractSize: 10,     unit: "SOL",      pipSize: 0.01,    spreadDefault: 0.01,    swapPerLot: -1.10,  defaultFeeMode: "per_lot", defaultPerLot: 0.30,  defaultPct: 0.02 },
+    EURUSD: { contractSize: 100000, unit: "EUR",      pipSize: 0.0001,  spreadDefault: 0.0001,  swapPerLot: -6.40,  defaultFeeMode: "per_lot", defaultPerLot: 7.00,  defaultPct: 0.007 },
+    GBPUSD: { contractSize: 100000, unit: "GBP",      pipSize: 0.0001,  spreadDefault: 0.00012, swapPerLot: -5.80,  defaultFeeMode: "per_lot", defaultPerLot: 7.00,  defaultPct: 0.007 },
+    USDJPY: { contractSize: 100000, unit: "USD",      pipSize: 0.01,    spreadDefault: 0.012,   swapPerLot: -4.20,  defaultFeeMode: "per_lot", defaultPerLot: 7.00,  defaultPct: 0.007 },
+    USTEC:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.80,    swapPerLot: -5.10,  defaultFeeMode: "spread",  defaultPerLot: 0.00,  defaultPct: 0.00 },
+    US100:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.80,    swapPerLot: -5.10,  defaultFeeMode: "spread",  defaultPerLot: 0.00,  defaultPct: 0.00 },
+    US30:   { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 1.20,    swapPerLot: -6.20,  defaultFeeMode: "spread",  defaultPerLot: 0.00,  defaultPct: 0.00 },
+    US500:  { contractSize: 1,      unit: "Contracts",pipSize: 0.1,     spreadDefault: 0.30,    swapPerLot: -2.40,  defaultFeeMode: "spread",  defaultPerLot: 0.00,  defaultPct: 0.00 }
   };
 
   let bridge = null;
@@ -40,7 +40,7 @@
   let isWritingFooter = false;
   let lastFooterLine = "";
   let lastAvailW = 0;
-  let openTip = null; // null | "fees" | "leverage" | "swap"
+  let openTip = null;
   const listeners = new Set();
 
   function loadPrefs() {
@@ -48,12 +48,12 @@
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       return {
         swapFree: Boolean(p.swapFree),
-        feeMode: ["spread", "pct", "per_lot", "auto"].includes(p.feeMode) ? p.feeMode : "auto",
-        feePct: Number.isFinite(Number(p.feePct)) ? Math.max(0, Number(p.feePct)) : 0.10,
-        perLotFee: Number.isFinite(Number(p.perLotFee)) ? Math.max(0, Number(p.perLotFee)) : 0
+        feeMode: ["auto", "spread", "per_lot", "pct"].includes(p.feeMode) ? p.feeMode : "auto",
+        perLotFee: Number.isFinite(Number(p.perLotFee)) ? Math.max(0, Number(p.perLotFee)) : 7.00,
+        feePct: Number.isFinite(Number(p.feePct)) ? Math.max(0, Number(p.feePct)) : 0.02
       };
     } catch {
-      return { swapFree: false, feeMode: "auto", feePct: 0.10, perLotFee: 0 };
+      return { swapFree: false, feeMode: "auto", perLotFee: 7.00, feePct: 0.02 };
     }
   }
 
@@ -108,9 +108,9 @@
       pipSize: dec >= 4 ? 0.0001 : 0.01,
       spreadDefault: (appCfg && Number.isFinite(appCfg.spread)) ? appCfg.spread : 0.05,
       swapPerLot: -2.0,
-      defaultFeeMode: "pct",
-      defaultPerLot: 0,
-      defaultPct: 0.10
+      defaultFeeMode: "per_lot",
+      defaultPerLot: 3.50,
+      defaultPct: 0.02
     };
   }
 
@@ -143,13 +143,18 @@
       bid,
       ask: bid > 0 ? bid + spread : 0,
       spread,
-      feedSource: (q && q.mismatch) ? "Chart / Exchange Mismatch" : (window.__TP_LOCKED_EXCHANGE === "cryptocompare" ? "Backup Feed (Est.)" : "Chart Quote"),
+      feedSource: (q && q.mismatch) ? "Chart Quote" : (window.__TP_LOCKED_EXCHANGE === "cryptocompare" ? "Backup Feed" : "Chart Quote"),
       liveBook: false
     };
   }
 
   function readLots(st) {
     if (st && Number.isFinite(st.lots) && st.lots > 0) return st.lots;
+    const inlineInp = document.getElementById("tp-lots-inline");
+    if (inlineInp) {
+      const n = parseFloat(inlineInp.value);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
     const lotInp = document.getElementById("lots-input") || document.getElementById("lot-value") || document.querySelector(".lots-value, .lot-val");
     const parsed = lotInp ? parseNum(lotInp.value ?? lotInp.textContent) : null;
     return parsed && parsed > 0 ? parsed : 0.01;
@@ -184,18 +189,18 @@
     const quoteToUsd = isJpy && midPrice > 0 ? (1 / midPrice) : 1;
     const spreadCostUsd = spread * volumeUnits * quoteToUsd;
 
-    // Effective fee mode (auto uses instrument default)
+    // Exness-accurate fee model (per-lot fixed commission, NOT 0.10% spot markup)
     const effMode = prefs.feeMode === "auto" ? spec.defaultFeeMode : prefs.feeMode;
     let commissionUsd = 0;
     let feeLabel = "0% spread-only";
-    if (effMode === "pct") {
-      const pct = prefs.feeMode === "auto" ? spec.defaultPct : prefs.feePct;
-      commissionUsd = volumeUsd * (pct / 100);
-      feeLabel = `${pct.toFixed(pct < 0.01 ? 3 : 2)}%`;
-    } else if (effMode === "per_lot") {
+    if (effMode === "per_lot") {
       const perLot = prefs.feeMode === "auto" ? spec.defaultPerLot : prefs.perLotFee;
       commissionUsd = lots * perLot;
       feeLabel = `$${fmtPlain(perLot, 2)}/lot`;
+    } else if (effMode === "pct") {
+      const pct = prefs.feeMode === "auto" ? spec.defaultPct : prefs.feePct;
+      commissionUsd = volumeUsd * (pct / 100);
+      feeLabel = `${pct.toFixed(pct < 0.01 ? 3 : 2)}%`;
     }
 
     const totalFeesUsd = spreadCostUsd + commissionUsd;
@@ -253,6 +258,10 @@
 
   function autoFitFooterText(force) {
     if (!footerTextEl || !footerFitEl) return;
+    if (footerRowEl && footerRowEl.classList.contains("oi-footer-error")) {
+      footerFitEl.style.setProperty("transform", "none", "important");
+      return;
+    }
     const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 4;
     if (!availW || availW < 40) return;
     if (!force && availW === lastAvailW && footerFitEl.dataset.fitted === "1") return;
@@ -273,6 +282,30 @@
 
   function updateFooterLive(snap) {
     if (!ensureFitSpan()) return;
+
+    // Exact Exness red inline lot validation alert (e.g. "0.01–200.00")
+    const errMsg = window.__TP_LOT_ERROR;
+    if (errMsg) {
+      if (footerRowEl) footerRowEl.classList.add("oi-footer-error");
+      if (lastFooterLine !== errMsg || footerFitEl.textContent !== errMsg) {
+        isWritingFooter = true;
+        try {
+          footerFitEl.textContent = errMsg;
+          footerFitEl.style.setProperty("transform", "none", "important");
+          lastFooterLine = errMsg;
+        } finally {
+          isWritingFooter = false;
+        }
+      }
+      return;
+    }
+
+    if (footerRowEl && footerRowEl.classList.contains("oi-footer-error")) {
+      footerRowEl.classList.remove("oi-footer-error");
+      lastFooterLine = "";
+      lastAvailW = 0;
+    }
+
     const line = `Spread: ${fmtPlain(snap.spread, snap.spreadDecimals)} | Fees: ~ ${fmtPlain(snap.totalFeesAcc, 2)} ${snap.currency} | Margin: ${fmtPlain(snap.marginAcc, 2)} ${snap.currency} (1:${snap.leverage})`;
     if (line !== lastFooterLine || footerFitEl.textContent !== line) {
       isWritingFooter = true;
@@ -302,7 +335,7 @@
 
     const commNote = snap.effMode === "spread" ? "0.00" : `${fmtPlain(snap.commissionAcc, 2)}`;
     setTxt("oi-val-fees", `~ ${fmtPlain(snap.totalFeesAcc, 2)} ${snap.currency}`);
-    setTxt("oi-val-fees-sub", `${fmtPlain(snap.spreadCostAcc, 2)} ${snap.currency} spread + ${commNote} ${snap.currency} fee (${snap.feeLabel})`);
+    setTxt("oi-val-fees-sub", `${fmtPlain(snap.spreadCostAcc, 2)} ${snap.currency} spread + ${commNote} ${snap.currency} commission`);
     setTxt("oi-val-lev", `1:${snap.leverage}`);
     setTxt("oi-val-swap", swapFormatted);
     setTxt("oi-val-pip", `${fmtPlain(snap.pipValueAcc, 2)} ${snap.currency}`);
@@ -341,22 +374,22 @@
               <span id="oi-val-fees" class="oi-value">~ ${fmtPlain(snap.totalFeesAcc, 2)} ${snap.currency}</span>
             </span>
           </div>
-          <div id="oi-val-fees-sub" class="oi-subline">${fmtPlain(snap.spreadCostAcc, 2)} ${snap.currency} spread + ${commNote} ${snap.currency} fee (${snap.feeLabel})</div>
+          <div id="oi-val-fees-sub" class="oi-subline">${fmtPlain(snap.spreadCostAcc, 2)} ${snap.currency} spread + ${commNote} ${snap.currency} commission</div>
         </div>
         <div id="oi-tip-fees" class="oi-tip-card ${openTip === "fees" ? "open" : ""}">
           <div class="oi-tip-text">
-            Spread cost live exchange order book se calculate hota hai. Apna actual exchange/account fee rate choose karein:
+            Exness Auto mode har symbol ke hisaab se realistic per-lot fee apply karta hai (BTC $6.40/lot, XAU $11/lot, FX $7/lot). Aap apna account tier select kar sakte hain:
           </div>
           <div class="oi-preset-grid">
+            <button class="oi-preset ${prefs.feeMode === "auto" ? "on" : ""}" data-fee-preset="auto">Exness Auto</button>
             <button class="oi-preset ${prefs.feeMode === "spread" ? "on" : ""}" data-fee-preset="spread">0% Spread</button>
-            <button class="oi-preset ${prefs.feeMode === "pct" && prefs.feePct === 0.02 ? "on" : ""}" data-fee-preset="pct:0.02">0.02%</button>
-            <button class="oi-preset ${prefs.feeMode === "pct" && prefs.feePct === 0.05 ? "on" : ""}" data-fee-preset="pct:0.05">0.05%</button>
-            <button class="oi-preset ${prefs.feeMode === "pct" && prefs.feePct === 0.10 ? "on" : ""}" data-fee-preset="pct:0.10">0.10%</button>
+            <button class="oi-preset ${prefs.feeMode === "per_lot" && prefs.perLotFee === 7 ? "on" : ""}" data-fee-preset="lot:7">Raw $7</button>
+            <button class="oi-preset ${prefs.feeMode === "per_lot" && prefs.perLotFee === 11 ? "on" : ""}" data-fee-preset="lot:11">Zero $11</button>
           </div>
           <div class="oi-custom-fee-row">
-            <input id="oi-fee-custom" type="number" step="0.01" min="0" value="${prefs.feeMode === "per_lot" ? prefs.perLotFee : prefs.feePct}" placeholder="Rate" />
-            <button id="oi-save-pct" class="oi-tip-action" type="button">Set %</button>
+            <input id="oi-fee-custom" type="number" step="0.1" min="0" value="${prefs.feeMode === "pct" ? prefs.feePct : prefs.perLotFee}" placeholder="Rate" />
             <button id="oi-save-lot" class="oi-tip-action" type="button">Set $/lot</button>
+            <button id="oi-save-pct" class="oi-tip-action" type="button">Set %</button>
           </div>
         </div>
 
@@ -431,12 +464,11 @@
       sh.querySelectorAll("[data-fee-preset]").forEach((btn) => {
         btn.onclick = () => {
           const val = btn.dataset.feePreset;
-          if (val === "spread") {
-            prefs.feeMode = "spread";
-          } else {
-            const pct = parseFloat(val.split(":")[1]);
-            prefs.feeMode = "pct";
-            prefs.feePct = Number.isFinite(pct) ? pct : 0.10;
+          if (val === "auto" || val === "spread") {
+            prefs.feeMode = val;
+          } else if (val.startsWith("lot:")) {
+            prefs.feeMode = "per_lot";
+            prefs.perLotFee = parseFloat(val.split(":")[1]) || 7;
           }
           savePrefs();
           syncNow();
@@ -445,16 +477,6 @@
       });
 
       const custInp = sh.querySelector("#oi-fee-custom");
-      sh.querySelector("#oi-save-pct").onclick = () => {
-        const v = parseFloat(custInp.value);
-        if (!Number.isFinite(v) || v < 0) return;
-        prefs.feeMode = "pct";
-        prefs.feePct = v;
-        savePrefs();
-        syncNow();
-        if (bridge) bridge.showToast(`Fee set: ${v}%`);
-        openOrderInfoSheet();
-      };
       sh.querySelector("#oi-save-lot").onclick = () => {
         const v = parseFloat(custInp.value);
         if (!Number.isFinite(v) || v < 0) return;
@@ -463,6 +485,16 @@
         savePrefs();
         syncNow();
         if (bridge) bridge.showToast(`Fee set: $${v.toFixed(2)}/lot`);
+        openOrderInfoSheet();
+      };
+      sh.querySelector("#oi-save-pct").onclick = () => {
+        const v = parseFloat(custInp.value);
+        if (!Number.isFinite(v) || v < 0) return;
+        prefs.feeMode = "pct";
+        prefs.feePct = v;
+        savePrefs();
+        syncNow();
+        if (bridge) bridge.showToast(`Fee set: ${v}%`);
         openOrderInfoSheet();
       };
 
@@ -498,7 +530,6 @@
     const btn = row.querySelector("button");
     if (!btn) return;
 
-    // Guarantee btn is a direct child of row for rock-solid CSS Grid placement
     if (btn.parentElement !== row) row.appendChild(btn);
 
     footerRowEl = row;
@@ -509,7 +540,6 @@
       txtHolder = document.createElement("div");
       row.insertBefore(txtHolder, btn);
     }
-    // Remove loose stray text nodes inside footer row
     [...row.childNodes].forEach((n) => {
       if (n.nodeType === 3 && n.textContent.trim()) n.remove();
     });
@@ -557,7 +587,6 @@
       window.AccountEngine.subscribe(() => syncNow());
     }
 
-    // Gentle safety heartbeat (primary real-time updates come via LiveSyncEngine rAF)
     if (syncTimer) clearInterval(syncTimer);
     syncTimer = setInterval(() => syncNow(), 700);
   }

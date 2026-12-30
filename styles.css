@@ -4758,3 +4758,128 @@ html, body {
 .oi-feed-dot.est {
   background: #eab308;
 }
+
+/* ==========================================================================
+   Step 7.9: Exact Exness Inline Lot Input, Validation & Disabled Trade State
+   ========================================================================== */
+html.tp-kb-open,
+html.tp-kb-open body,
+html.tp-kb-open #app,
+html.tp-kb-open .app-shell,
+html.tp-kb-open .app {
+  height: var(--tp-vv-h, 100dvh) !important;
+  max-height: var(--tp-vv-h, 100dvh) !important;
+}
+
+.tp-lot-box {
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr) 34px !important;
+  align-items: center !important;
+  border: 1px solid #2a3742 !important;
+  border-radius: 7px !important;
+  background: #0f161c !important;
+  padding: 0 2px !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.tp-lot-box.tp-lot-focused {
+  border-color: #4b5d6c !important;
+  background: #10181f !important;
+}
+
+.tp-lot-box.tp-lot-invalid {
+  border-color: #e04c43 !important;
+  box-shadow: 0 0 0 1px rgba(224, 76, 67, 0.25) !important;
+}
+
+.tp-lot-step-btn {
+  width: 34px !important;
+  height: 100% !important;
+  min-height: 44px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #aebbc6 !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.tp-lot-step-btn:active {
+  color: #ffffff !important;
+  transform: scale(0.92);
+}
+
+.tp-lot-center {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 3px 0 4px !important;
+  cursor: text;
+}
+
+.tp-lot-lbl {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: #c2cdd6 !important;
+  line-height: 1.15 !important;
+  margin-bottom: 1px !important;
+  pointer-events: none;
+}
+
+.tp-lot-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: #f3f7fa !important;
+  caret-color: #f3f7fa !important;
+  text-align: center !important;
+  font-family: inherit !important;
+  font-size: 16.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Exact Exness muted disabled Sell / Buy buttons while lot is invalid */
+#btn-sell.tp-trade-disabled,
+#btn-buy.tp-trade-disabled {
+  background: #1a222a !important;
+  border-color: #222c36 !important;
+  color: #606e7a !important;
+  opacity: 0.92 !important;
+  box-shadow: none !important;
+}
+
+#btn-sell.tp-trade-disabled *,
+#btn-buy.tp-trade-disabled * {
+  color: #606e7a !important;
+}
+
+/* Exact Exness red inline footer error ("0.01–200.00") */
+.oi-footer-bar.oi-footer-error .oi-footer-fit {
+  color: #e04c43 !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  transform: none !important;
+}
+
+.oi-footer-bar.oi-footer-error .oi-footer-btn {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
