@@ -3903,3 +3903,32 @@ html, body {
   height: 28px !important;
   flex-shrink: 0;
 }
+
+/* Step 6.12: Minor Icon Scale Tune & Exact Bar Balance */
+.action-bar {
+  height: 48px;
+}
+
+#btn-toggle-drawbar svg {
+  width: 20px !important;
+  height: 21px !important;
+}
+
+.tf-btn {
+  height: 34px;
+  font-size: 15px;
+}
+
+.action-icons-group {
+  gap: 12px;
+}
+
+.tv-top-icon-btn {
+  width: 39px;
+  height: 39px;
+}
+
+.tv-top-icon-btn svg {
+  width: 25px !important;
+  height: 25px !important;
+}
