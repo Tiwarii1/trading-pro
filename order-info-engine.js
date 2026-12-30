@@ -39,6 +39,8 @@
   let domObserver = null;
   let isWritingFooter = false;
   let lastFooterLine = "";
+  let settleTimer = null;
+  let pendingSnap = null;
   let lastAvailW = 0;
   let lastFitKey = "";
   let openTip = null;
@@ -355,6 +357,21 @@
 
   function syncNow(quoteOverride) {
     const snap = getSnapshot(quoteOverride);
+    pendingSnap = snap;
+    if (!window.__TP_LIVE_QUOTE && !quoteOverride) {
+      // Brief 300ms settle on initial load so app.js stale spread doesn't flash first
+      if (!settleTimer) {
+        settleTimer = setTimeout(() => {
+          settleTimer = null;
+          const s = pendingSnap || getSnapshot();
+          updateFooterLive(s);
+          updateDrawerLive(s);
+          listeners.forEach((fn) => { try { fn(s); } catch {} });
+        }, 300);
+      }
+      return;
+    }
+    if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
     updateFooterLive(snap);
     updateDrawerLive(snap);
     listeners.forEach((fn) => { try { fn(snap); } catch {} });

@@ -4902,3 +4902,9 @@ html.tp-kb-open .app {
   letter-spacing: 0px !important;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Step 7.12: Footer Anti-Flicker */
+.oi-footer-fit {
+  transition: opacity 0.12s ease !important;
+  will-change: transform;
+}
