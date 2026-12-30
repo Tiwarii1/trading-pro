@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Trading Pro</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <link rel="stylesheet" href="./styles.css?v=26" />
+  <link rel="stylesheet" href="./styles.css?v=27" />
 </head>
 <body>
   <div class="app">
@@ -69,10 +69,11 @@
     <!-- 2. Top Action Bar -->
     <div class="action-bar">
       <button id="btn-toggle-drawbar" class="icon-btn" title="Drawing Toolbar" aria-label="Drawing Toolbar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3.5" y="4" width="17" height="16" rx="2.5"/>
-          <line x1="9.2" y1="4" x2="9.2" y2="20"/>
-          <polyline points="15.8 9.2 13 12 15.8 14.8"/>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.1 1.2H6.4V20.8H4.1C2.66 20.8 1.5 19.64 1.5 18.2V3.8C1.5 2.36 2.66 1.2 4.1 1.2Z" fill="currentColor" fill-opacity="0.18" stroke="none"/>
+          <rect x="1.5" y="1.2" width="19" height="19.6" rx="2.6"/>
+          <line x1="6.4" y1="1.2" x2="6.4" y2="20.8"/>
+          <polyline points="15.0 7.4 11.2 11.0 15.0 14.6"/>
         </svg>
       </button>
 
@@ -95,35 +96,35 @@
         <div class="action-icons-group">
           <!-- Exact TradingView Candles Icon (28x28 thin stroke) -->
           <button id="btn-candle-style" class="tv-top-icon-btn" title="Chart Style" aria-label="Chart Style">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="9.5" y1="4.5" x2="9.5" y2="8.5"/>
-              <rect x="7" y="8.5" width="5" height="10" rx="0.8"/>
-              <line x1="9.5" y1="18.5" x2="9.5" y2="23.5"/>
-              <line x1="18.5" y1="7.5" x2="18.5" y2="12"/>
-              <rect x="16" y="12" width="5" height="7" rx="0.8"/>
-              <line x1="18.5" y1="19" x2="18.5" y2="22.5"/>
-            </svg>
-          </button>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7.5" y1="2.2" x2="7.5" y2="6.0"/>
+          <rect x="4.8" y="6.0" width="5.4" height="10.8" rx="0.8"/>
+          <line x1="7.5" y1="16.8" x2="7.5" y2="21.8"/>
+          <line x1="16.5" y1="4.8" x2="16.5" y2="8.8"/>
+          <rect x="13.8" y="8.8" width="5.4" height="8.4" rx="0.8"/>
+          <line x1="16.5" y1="17.2" x2="16.5" y2="20.4"/>
+        </svg>
+      </button>
 
           <!-- Exact TradingView fx Indicators Icon (Pure Vector Curved f + Thin x) -->
           <button id="btn-indicators" class="tv-top-icon-btn" title="Indicators" aria-label="Indicators">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.28" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.8 6.8C16.9 5.0 13.8 5.2 13.0 8.2L10.6 19.6C10.0 22.3 7.5 22.7 6.6 21.2"/>
-              <line x1="8.8" y1="12.0" x2="15.8" y2="12.0"/>
-              <line x1="15.6" y1="16.6" x2="20.8" y2="21.8"/>
-              <line x1="20.8" y1="16.6" x2="15.6" y2="21.8"/>
-            </svg>
-          </button>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.38" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16.2 4.3C15.1 2.4 11.8 2.6 10.9 5.9L8.2 18.4C7.5 21.3 4.8 21.7 3.8 20.1"/>
+          <line x1="6.2" y1="9.8" x2="13.8" y2="9.8"/>
+          <line x1="13.6" y1="14.4" x2="19.4" y2="20.2"/>
+          <line x1="19.4" y1="14.4" x2="13.6" y2="20.2"/>
+        </svg>
+      </button>
 
           <!-- Exact TradingView 2x2 Indicator Template Icon (Mapped to Bar Replay) -->
           <button id="btn-replay" class="tv-top-icon-btn" title="Bar Replay" aria-label="Bar Replay">
-            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="6.5" y="6.5" width="6.2" height="6.2" rx="1.35"/>
-              <rect x="15.3" y="6.5" width="6.2" height="6.2" rx="1.35"/>
-              <rect x="6.5" y="15.3" width="6.2" height="6.2" rx="1.35"/>
-              <rect x="15.3" y="15.3" width="6.2" height="6.2" rx="1.35"/>
-            </svg>
-          </button>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="1.6"/>
+          <rect x="13.4" y="3.2" width="7.4" height="7.4" rx="1.6"/>
+          <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="1.6"/>
+          <rect x="13.4" y="13.4" width="7.4" height="7.4" rx="1.6"/>
+        </svg>
+      </button>
         </div>
       </div>
     </div>
@@ -406,7 +407,7 @@
   </div>
   <div id="toast" class="toast"></div>
 
-  <script src="./app.js?v=26"></script>
+  <script src="./app.js?v=27"></script>
   <script src="./drawings.js?v=25"></script>
   <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body>
