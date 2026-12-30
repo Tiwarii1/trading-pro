@@ -1403,27 +1403,96 @@
   }
 
   async function fetchRawKlines(symbol, interval, limit = 300, endTime = null, startTime = null) {
-    const bases = [
+    const fetchJson = async (url, timeoutMs = 4500) => {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(tid);
+      }
+    };
+
+    const cacheKey = "tp_kline_cache_" + symbol + "_" + interval;
+    const saveCache = (arr) => {
+      if (endTime !== null || startTime !== null || !arr || !arr.length) return;
+      try { localStorage.setItem(cacheKey, JSON.stringify(arr.slice(-260))); } catch {}
+    };
+
+    // 1. Binance Vision CDN + Alternate Clusters (with strict timeout)
+    const binanceBases = [
       "https://data-api.binance.vision/api/v3/klines",
+      "https://api1.binance.com/api/v3/klines",
+      "https://api3.binance.com/api/v3/klines",
       "https://api.binance.com/api/v3/klines"
     ];
-    for (const base of bases) {
+    for (const base of binanceBases) {
+      let url = base + "?symbol=" + encodeURIComponent(symbol) + "&interval=" + encodeURIComponent(interval) + "&limit=" + limit;
+      if (startTime !== null) url += "&startTime=" + startTime;
+      if (endTime !== null) url += "&endTime=" + endTime;
+      const raw = await fetchJson(url, 4200);
+      if (Array.isArray(raw) && raw.length) {
+        const barsOut = raw.map((k) => ({
+          time: Math.floor(k[0] / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4])
+        })).filter((b) => Number.isFinite(b.time) && Number.isFinite(b.close));
+        if (barsOut.length) { saveCache(barsOut); return barsOut; }
+      }
+    }
+
+    // 2. Bybit v5 Public API Failover (Fast & unblocked on Indian mobile networks)
+    const bybitMap = { "1m": "1", "3m": "3", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "2h": "120", "4h": "240", "6h": "360", "12h": "720", "1d": "D", "1w": "W" };
+    if (bybitMap[interval]) {
+      let byUrl = "https://api.bybit.com/v5/market/kline?category=spot&symbol=" + encodeURIComponent(symbol) + "&interval=" + bybitMap[interval] + "&limit=" + Math.min(limit, 1000);
+      if (startTime !== null) byUrl += "&start=" + startTime;
+      if (endTime !== null) byUrl += "&end=" + endTime;
+      const byData = await fetchJson(byUrl, 4500);
+      const list = byData && byData.result && Array.isArray(byData.result.list) ? byData.result.list : null;
+      if (list && list.length) {
+        const barsOut = list.slice().reverse().map((k) => ({
+          time: Math.floor(Number(k[0]) / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4])
+        })).filter((b) => Number.isFinite(b.time) && Number.isFinite(b.close));
+        if (barsOut.length) { saveCache(barsOut); return barsOut; }
+      }
+    }
+
+    // 3. OKX v5 Public API Failover
+    const okxMap = { "1m": "1m", "3m": "3m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "2h": "2H", "4h": "4H", "6h": "6H", "12h": "12H", "1d": "1D", "1w": "1W" };
+    if (okxMap[interval]) {
+      const instId = String(symbol).toUpperCase().replace(/^([A-Z0-9]+)(USDT|USDC|USD)$/, "$1-$2");
+      const endpoint = endTime !== null ? "history-candles" : "candles";
+      let okxUrl = "https://www.okx.com/api/v5/market/" + endpoint + "?instId=" + encodeURIComponent(instId) + "&bar=" + okxMap[interval] + "&limit=" + Math.min(limit, endTime !== null ? 100 : 300);
+      if (endTime !== null) okxUrl += "&after=" + endTime;
+      const okxData = await fetchJson(okxUrl, 4500);
+      const list = okxData && Array.isArray(okxData.data) ? okxData.data : null;
+      if (list && list.length) {
+        const barsOut = list.slice().reverse().map((k) => ({
+          time: Math.floor(Number(k[0]) / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4])
+        })).filter((b) => Number.isFinite(b.time) && Number.isFinite(b.close));
+        if (barsOut.length) { saveCache(barsOut); return barsOut; }
+      }
+    }
+
+    // 4. Instant Cache Fallback (never leave screen blank on weak network)
+    if (endTime === null && startTime === null) {
       try {
-        let url = `${base}?symbol=${symbol}&interval=${interval}&limit=${limit}`;
-        if (startTime !== null) url += `&startTime=${startTime}`;
-        if (endTime !== null) url += `&endTime=${endTime}`;
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const raw = await res.json();
-        if (Array.isArray(raw)) {
-          return raw.map((k) => ({
-            time: Math.floor(k[0] / 1000),
-            open: parseFloat(k[1]),
-            high: parseFloat(k[2]),
-            low: parseFloat(k[3]),
-            close: parseFloat(k[4])
-          }));
-        }
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+        if (Array.isArray(cached) && cached.length) return cached;
       } catch {}
     }
     return [];
