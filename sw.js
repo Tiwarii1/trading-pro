@@ -1,4 +1,4 @@
-const CACHE_NAME = "trading-pro-v38";
+const CACHE_NAME = "trading-pro-v39";
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
