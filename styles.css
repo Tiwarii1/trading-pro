@@ -4910,15 +4910,15 @@ html.tp-kb-open .app {
 }
 
 /* ==========================================================================
-   Step 8.3 (Clean): Exness Top Open Bar (Zero Squashed Badges) & Footer Match
+   Step 8.4: Exact Exness 32x32 Circular Close Buttons + Floating Corner Badges
    ========================================================================== */
 #open-top-strip {
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: flex-start !important;
   gap: 10px !important;
   height: auto !important;
-  min-height: 48px !important;
+  min-height: 62px !important;
   padding: 6px 12px !important;
   overflow: visible !important;
   box-sizing: border-box !important;
@@ -4928,65 +4928,117 @@ html.tp-kb-open .app {
   display: none !important;
 }
 
+#open-top-strip > #btn-close-prof {
+  margin-left: auto !important;
+}
+
+#open-top-strip > div:last-child {
+  margin-left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
 #btn-close-prof,
 #btn-close-all {
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px !important;
+  gap: 4px !important;
   width: auto !important;
   height: auto !important;
+  min-width: 0 !important;
   min-height: 0 !important;
-  padding: 2px 6px !important;
+  padding: 2px 2px 0 !important;
   margin: 0 !important;
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   overflow: visible !important;
   flex-shrink: 0 !important;
-}
-
-/* Badge wrapper inside Close profitable / Close all: keep round, never pill-squashed */
-#btn-close-prof > span:first-child,
-#btn-close-all > span:first-child,
-#btn-close-prof .badge,
-#btn-close-all .badge {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  padding: 0 7px 0 5px !important;
-  border-radius: 999px !important;
-  box-sizing: border-box !important;
-  overflow: visible !important;
-}
-
-#ots-prof-cnt,
-#ots-all-cnt {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 18px !important;
-  height: 18px !important;
-  min-width: 18px !important;
-  border-radius: 50% !important;
-  padding: 0 !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  flex-shrink: 0 !important;
+  transition: opacity 0.14s ease !important;
 }
 
 #btn-close-prof.is-hidden {
+  display: inline-flex !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-/* Bottom footer: exact match with Exness screenshot */
+/* Mathematically locked 32x32 perfect circle (never oval/chapta) */
+#open-top-strip .ots-circle {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+
+#open-top-strip .ots-circle.prof {
+  background: #173125 !important;
+  color: #49c76c !important;
+}
+
+#open-top-strip .ots-circle.all {
+  background: #222c35 !important;
+  color: #d2dce4 !important;
+}
+
+/* Floating top-right circular count badge */
+#ots-prof-cnt.ots-badge,
+#ots-all-cnt.ots-badge {
+  position: absolute !important;
+  top: -3px !important;
+  right: -5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  min-height: 17px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+}
+
+#ots-prof-cnt.ots-badge.prof {
+  background: #42b85c !important;
+}
+
+#ots-all-cnt.ots-badge.all {
+  background: #6d7b87 !important;
+}
+
+#open-top-strip .ots-label {
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  color: #b7c3cd !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
+
+/* Clean Exness footer alignment */
 .info-strip,
 .oi-footer-bar {
   display: grid !important;
