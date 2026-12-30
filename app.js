@@ -717,7 +717,7 @@
     const c = cfg(pos.symbol);
     const bid = currentBid(pos.symbol);
     if (!bid) return round2(pos.lastPnL || 0);
-    const exitPrice = pos.side === "BUY" ? bid : (bid + c.spread);
+    const exitPrice = pos.side === "BUY" ? bid : (currentAsk(pos.symbol) || (bid + c.spread));
     const diff = pos.side === "BUY" ? (exitPrice - pos.entry) : (pos.entry - exitPrice);
     const pnl = round2(diff * pos.lots * c.contractSize);
     pos.lastPnL = pnl;
@@ -923,7 +923,7 @@
     const bid = currentBid(pos.symbol) || pos.entry;
     const closePrice = forcedPrice !== null
       ? forcedPrice
-      : (pos.side === "BUY" ? bid : bid + c.spread);
+      : (pos.side === "BUY" ? bid : (currentAsk(pos.symbol) || (bid + c.spread)));
     const diff = pos.side === "BUY" ? (closePrice - pos.entry) : (pos.entry - closePrice);
     const pnl = diff * pos.lots * c.contractSize;
 
@@ -1125,325 +1125,9 @@
   }
 
   function renderPositionOverlays() {
-    const root = $("pos-overlay");
-    if (!root || !mainSeries) return;
-    if (!state.showOnChart.openPositions) {
-      root.innerHTML = "";
-      return;
+    if (window.PositionOverlayEngine && typeof window.PositionOverlayEngine.render === "function") {
+      window.PositionOverlayEngine.render();
     }
-
-    const fmtLotPin = (v) => String(Number((Number(v) || 0).toFixed(2)));
-    const active = state.positions.filter((p) => p.symbol === state.symbol);
-    const needed = new Set();
-    const psW = getPriceScaleWidth();
-    const chartH = $("chart-container").clientHeight;
-    const chartW = $("chart-container").clientWidth || 320;
-    const isLeft = state.scale.moveLeft;
-    const isFull = state.showOnChart.pinStyle === "Full";
-    const drawerOpen = !$("draw-bar").classList.contains("collapsed");
-
-    const placedTagYs = [];
-    if (lastPrice) {
-      const yLive = mainSeries.priceToCoordinate(lastPrice);
-      if (yLive !== null && Number.isFinite(yLive)) placedTagYs.push(yLive);
-    }
-
-    // 1. Optional Shaded Risk/Reward Zone while dragging TP or SL
-    const zoneKey = "drag-zone";
-    if (activeDrag && draftEdit) {
-      const pos = active.find((p) => p.id === activeDrag.posId);
-      const targetPrice = pos ? draftEdit[activeDrag.kind] : null;
-      if (pos && targetPrice !== null) {
-        const y1 = mainSeries.priceToCoordinate(pos.entry);
-        const y2 = mainSeries.priceToCoordinate(targetPrice);
-        if (y1 !== null && y2 !== null) {
-          needed.add(zoneKey);
-          let z = root.querySelector(`[data-key="${zoneKey}"]`);
-          if (!z) {
-            z = document.createElement("div");
-            z.dataset.key = zoneKey;
-            root.appendChild(z);
-          }
-          const top = Math.min(y1, y2);
-          const height = Math.max(2, Math.abs(y2 - y1));
-          z.className = `drag-zone ${activeDrag.kind}`;
-          z.style.left = isLeft ? `${psW}px` : "0";
-          z.style.right = isLeft ? "0" : `${psW}px`;
-          z.style.transform = `translate3d(0, ${Math.round(top)}px, 0)`;
-          z.style.height = `${Math.round(height)}px`;
-        }
-      }
-    }
-
-    // 2. Potential Stop Out line + centered Exness "Stop Out" mask label + solid red axis tag
-    if (state.showOnChart.stopOutLine && active.length > 0 && active.length === state.positions.length) {
-      const sameDir = active.every((p) => p.side === active[0].side);
-      if (sameDir) {
-        const totalLots = active.reduce((s, p) => s + p.lots, 0);
-        const avgEntry = active.reduce((s, p) => s + p.entry * p.lots, 0) / totalLots;
-        const mult = totalLots * cfg().contractSize;
-        if (mult > 0) {
-          const dist = state.balance / mult;
-          const soPrice = active[0].side === "BUY" ? (avgEntry - dist) : (avgEntry + dist);
-          const ySO = mainSeries.priceToCoordinate(soPrice);
-          if (ySO !== null && Number.isFinite(ySO) && ySO > 14 && ySO < chartH - 28) {
-            const soKey = "stopout-line";
-            needed.add(soKey);
-            let el = root.querySelector(`[data-key="${soKey}"]`);
-            if (!el) {
-              el = document.createElement("div");
-              el.dataset.key = soKey;
-              el.className = "ex-track ex-track-stopout";
-              el.innerHTML = `<div class="ex-line stopout"></div><span class="ex-so-label">Stop Out</span><div class="ex-axis-tag stopout"></div>`;
-              root.appendChild(el);
-            }
-            let soLbl = el.querySelector(".ex-so-label");
-            if (!soLbl) {
-              soLbl = document.createElement("span");
-              soLbl.className = "ex-so-label";
-              soLbl.textContent = "Stop Out";
-              el.appendChild(soLbl);
-            }
-            const ln = el.querySelector(".ex-line");
-            const tag = el.querySelector(".ex-axis-tag");
-            ln.className = `ex-line stopout ${isLeft ? "left-scale" : ""}`;
-            ln.style.left = isLeft ? `${psW}px` : "0";
-            ln.style.right = isLeft ? "0" : `${psW}px`;
-
-            soLbl.textContent = "Stop Out";
-            if (isLeft) {
-              soLbl.style.left = `${psW + 4}px`;
-              soLbl.style.right = "auto";
-            } else {
-              soLbl.style.right = `${psW + 4}px`;
-              soLbl.style.left = "auto";
-            }
-
-            tag.className = `ex-axis-tag stopout ${isLeft ? "left-scale" : ""}`;
-            tag.style.width = `${psW}px`;
-            tag.style.setProperty("--dy-tag", "0px");
-            tag.textContent = fmtComma(soPrice);
-            el.style.transform = `translate3d(0, ${Math.round(ySO)}px, 0)`;
-            placedTagYs.push(ySO);
-          }
-        }
-      }
-    }
-
-    // 3. Anti-overlap vertical slots for Pins (31px pitch) & Axis Tags (21px pitch)
-    const visibleEntries = active
-      .map((pos, idx) => ({ pos, idx, yEntry: mainSeries.priceToCoordinate(pos.entry) }))
-      .filter((x) => x.yEntry !== null && Number.isFinite(x.yEntry) && x.yEntry > -12 && x.yEntry < chartH - 24);
-
-    const prioritized = [...visibleEntries].sort((a, b) => {
-      const aPri = (a.pos.id === selectedPosId || (activeDrag && activeDrag.posId === a.pos.id)) ? -1 : a.idx;
-      const bPri = (b.pos.id === selectedPosId || (activeDrag && activeDrag.posId === b.pos.id)) ? -1 : b.idx;
-      return aPri - bPri;
-    });
-
-    const PIN_H = 31;
-    const MAX_PIN_DRIFT = 36;
-    const TAG_H = 21;
-    const MAX_TAG_DRIFT = 46;
-    const placedPinYs = [];
-    const layoutById = Object.create(null);
-
-    for (const item of prioritized) {
-      const y = item.yEntry;
-      let dyPin = 0;
-      let pinHidden = true;
-      for (const off of [0, -PIN_H, PIN_H, -PIN_H * 2, PIN_H * 2]) {
-        if (Math.abs(off) > MAX_PIN_DRIFT) continue;
-        const cy = y + off;
-        if (cy < 16 || cy > chartH - 36) continue;
-        if (placedPinYs.every((py) => Math.abs(py - cy) >= PIN_H)) {
-          dyPin = off;
-          pinHidden = false;
-          placedPinYs.push(cy);
-          break;
-        }
-      }
-
-      let dyTag = 0;
-      let tagHidden = true;
-      for (const off of [0, -TAG_H, TAG_H, -TAG_H * 2, TAG_H * 2]) {
-        if (Math.abs(off) > MAX_TAG_DRIFT) continue;
-        const cy = y + off;
-        if (cy < 12 || cy > chartH - 30) continue;
-        if (placedTagYs.every((ty) => Math.abs(ty - cy) >= TAG_H)) {
-          dyTag = off;
-          tagHidden = false;
-          placedTagYs.push(cy);
-          break;
-        }
-      }
-
-      layoutById[item.pos.id] = { dyPin, pinHidden, dyTag, tagHidden };
-    }
-
-    // 4. Shared global geometry anchors (Entry + TP + SL all align on the same vertical columns)
-    const plotStart = isLeft ? psW : 0;
-    const plotEnd = isLeft ? chartW : Math.max(120, chartW - psW);
-    const fixedLeft = Math.round(plotStart + (drawerOpen ? 5 : 14));
-    const maxAvailW = Math.max(160, (plotEnd - 6) - fixedLeft);
-    const renderedWraps = [];
-    const renderedTpsl = [];
-
-    // 5. Render Open Positions + Their TP / SL Lines
-    active.forEach((pos) => {
-      const effSL = getEffectiveSL(pos);
-      const effTP = getEffectiveTP(pos);
-      const yEntry = mainSeries.priceToCoordinate(pos.entry);
-
-      if (yEntry !== null && Number.isFinite(yEntry) && yEntry > -12 && yEntry < chartH - 24) {
-        const key = `entry-${pos.id}`;
-        needed.add(key);
-        let el = root.querySelector(`[data-key="${key}"]`);
-        if (!el) {
-          el = document.createElement("div");
-          el.dataset.key = key;
-          el.className = "ex-track";
-          el.innerHTML = `
-            <div class="ex-line"></div>
-            <div class="ex-pos-wrap">
-              <button class="ex-chip-btn tp"><svg class="ex-chip-svg" width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="26.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-dasharray="0.6 2.3" stroke-linecap="round" stroke-opacity="0.9"/></svg><span>TP</span></button>
-              <button class="ex-chip-btn sl"><svg class="ex-chip-svg" width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="26.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-dasharray="0.6 2.3" stroke-linecap="round" stroke-opacity="0.9"/><line x1="7.5" y1="21.2" x2="22.5" y2="21.2" stroke="currentColor" stroke-width="1.15" stroke-dasharray="2.2 1.8" stroke-opacity="0.95"/></svg><span class="ex-sl-txt">SL</span></button>
-              <div class="ex-main-pin">
-                <span class="ex-lot-seg"></span>
-                <span class="ex-pnl-seg"></span>
-                <button class="ex-x-btn" aria-label="Close"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
-              </div>
-            </div>
-            <div class="ex-axis-tag"></div>
-          `;
-
-          const tpBtn = el.querySelector(".ex-chip-btn.tp");
-          const slBtn = el.querySelector(".ex-chip-btn.sl");
-          const mainPin = el.querySelector(".ex-main-pin");
-          const closeBtn = el.querySelector(".ex-x-btn");
-
-          tpBtn.addEventListener("pointerdown", (e) => {
-            const cur = state.positions.find((x) => x.id === pos.id);
-            if (cur) beginDrag(e, cur, "tp", "chip", tpBtn);
-          });
-          slBtn.addEventListener("pointerdown", (e) => {
-            const cur = state.positions.find((x) => x.id === pos.id);
-            if (cur) beginDrag(e, cur, "sl", "chip", slBtn);
-          });
-          mainPin.addEventListener("click", (e) => {
-            if (e.target.closest(".ex-x-btn")) return;
-            e.stopPropagation();
-            if (selectedPosId === pos.id && (!draftEdit || !draftEdit.dirty)) {
-              clearPositionSelection();
-            } else {
-              selectPosition(pos.id);
-            }
-          });
-          closeBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            closePosition(pos.id, "Manual");
-          });
-
-          root.appendChild(el);
-        }
-
-        const lay = layoutById[pos.id] || { dyPin: 0, pinHidden: false, dyTag: 0, tagHidden: false };
-        const sideCls = pos.side === "BUY" ? "entry-buy" : "entry-sell";
-        const ln = el.querySelector(".ex-line");
-        ln.className = `ex-line ${sideCls} ${isLeft ? "left-scale" : ""}`;
-        ln.style.left = isLeft ? `${psW}px` : "0";
-        ln.style.right = isLeft ? "0" : `${psW}px`;
-
-        const wrap = el.querySelector(".ex-pos-wrap");
-        wrap.className = `ex-pos-wrap ${isLeft ? "left-scale" : ""} ${isFull ? "pin-full" : "pin-compact"} ${lay.pinHidden ? "is-buried" : ""}`;
-
-        const tpChip = el.querySelector(".ex-chip-btn.tp");
-        const slChip = el.querySelector(".ex-chip-btn.sl");
-        tpChip.style.display = (state.showOnChart.tpslLines && effTP === null) ? "inline-flex" : "none";
-        slChip.style.display = (state.showOnChart.tpslLines && effSL === null) ? "inline-flex" : "none";
-
-        const mainPin = el.querySelector(".ex-main-pin");
-        const hasChips = state.showOnChart.tpslLines && (effTP === null || effSL === null);
-        mainPin.className = `ex-main-pin ${pos.side === "BUY" ? "buy" : "sell"} ${hasChips ? "has-chips" : ""}`;
-
-        const pnl = (tradeSnap && tradeSnap.byId[pos.id]) ? tradeSnap.byId[pos.id].pnl : calcPosPnL(pos);
-        el.querySelector(".ex-lot-seg").textContent = `${pos.side === "BUY" ? "" : "-"}${fmtLotPin(pos.lots)}`;
-        const pnlEl = el.querySelector(".ex-pnl-seg");
-        pnlEl.textContent = isFull ? fmtSignedUSD(pnl) : fmtCompactPnL(pnl);
-        pnlEl.className = `ex-pnl-seg ${pnl >= 0 ? "profit" : "loss"}`;
-
-        wrap.style.left = `${fixedLeft}px`;
-        wrap.style.setProperty("--dy-pin", `${Math.round(lay.dyPin)}px`);
-        if (!lay.pinHidden) renderedWraps.push(wrap);
-
-        const tag = el.querySelector(".ex-axis-tag");
-        tag.className = `ex-axis-tag ${sideCls} ${isLeft ? "left-scale" : ""} ${lay.tagHidden ? "is-buried" : ""}`;
-        tag.style.width = `${psW}px`;
-        tag.style.setProperty("--dy-tag", `${Math.round(lay.dyTag)}px`);
-        tag.textContent = fmtComma(pos.entry, pos.symbol);
-
-        el.style.zIndex = pos.id === selectedPosId ? "15" : (lay.pinHidden ? "2" : "8");
-        el.style.transform = `translate3d(0, ${Math.round(yEntry)}px, 0)`;
-      }
-
-      if (state.showOnChart.tpslLines) {
-        if (effSL !== null) {
-          const ySL = mainSeries.priceToCoordinate(effSL);
-          if (ySL !== null && Number.isFinite(ySL) && ySL > -12 && ySL < chartH - 24) {
-            const pEl = renderTPSLTrack(root, needed, pos, "sl", effSL, ySL, psW, isLeft, isFull, fixedLeft);
-            if (pEl) renderedTpsl.push(pEl);
-          }
-        }
-        if (effTP !== null) {
-          const yTP = mainSeries.priceToCoordinate(effTP);
-          if (yTP !== null && Number.isFinite(yTP) && yTP > -12 && yTP < chartH - 24) {
-            const pEl = renderTPSLTrack(root, needed, pos, "tp", effTP, yTP, psW, isLeft, isFull, fixedLeft);
-            if (pEl) renderedTpsl.push(pEl);
-          }
-        }
-      }
-    });
-
-    // 6. Measure natural content widths & unify columns cleanly at 100% crisp font size
-    const allPins = [...renderedWraps, ...renderedTpsl];
-    if (allPins.length) {
-      root.style.setProperty("--col-lot-w", "auto");
-      root.style.setProperty("--col-pnl-w", "auto");
-
-      let maxLotW = 38;
-      let maxPnlW = isFull ? 76 : 52;
-
-      for (const w of renderedWraps) {
-        const lEl = w.querySelector(".ex-lot-seg");
-        const pEl = w.querySelector(".ex-pnl-seg");
-        if (lEl) maxLotW = Math.max(maxLotW, Math.ceil(lEl.offsetWidth));
-        if (pEl) maxPnlW = Math.max(maxPnlW, Math.ceil(pEl.offsetWidth));
-      }
-      for (const p of renderedTpsl) {
-        const lEl = p.querySelector(".ex-tpsl-left");
-        const mEl = p.querySelector(".ex-tpsl-mid");
-        if (lEl) maxLotW = Math.max(maxLotW, Math.ceil(lEl.offsetWidth));
-        if (mEl) maxPnlW = Math.max(maxPnlW, Math.ceil(mEl.offsetWidth));
-      }
-
-      root.style.setProperty("--col-lot-w", `${maxLotW}px`);
-      root.style.setProperty("--col-pnl-w", `${maxPnlW}px`);
-
-      let maxTotalW = 0;
-      for (const w of renderedWraps) {
-        maxTotalW = Math.max(maxTotalW, w.offsetWidth || 0);
-      }
-      // Keep 1.0 (100% crisp text) whenever it fits; only gently scale down if huge PnL overflows
-      const sc = maxTotalW > maxAvailW ? Math.max(0.86, maxAvailW / maxTotalW) : 1;
-      const scStr = sc.toFixed(3);
-      for (const elPin of allPins) {
-        elPin.style.setProperty("--pin-sc", scStr);
-      }
-    }
-
-    Array.from(root.children).forEach((child) => {
-      if (!needed.has(child.dataset.key)) child.remove();
-    });
   }
 
   function renderTPSLTrack(root, needed, pos, kind, priceVal, yCoord, psW, isLeft, isFull, fixedLeft) {
@@ -2981,14 +2665,18 @@
           last.close = bid;
           if (bid > last.high) last.high = bid;
           if (bid < last.low) last.low = bid;
-          mainSeries.update(last);
+          updateSeriesLastBar(last);
         } else if (!last || bTime > last.time) {
           const nb = { time: bTime, open: last ? last.close : bid, high: bid, low: bid, close: bid };
           bars.push(nb);
-          mainSeries.update(nb);
+          updateSeriesLastBar(nb);
         }
         lastPrice = bid;
-        if (typeof updateHeader === "function") updateHeader();
+        symbolPrices[state.symbol] = bid;
+        checkTPSLTriggers();
+        updateUI();
+        updateCountdownBadge();
+        renderPositionOverlays();
         return true;
       } catch {
         return false;
@@ -2996,12 +2684,9 @@
     },
     saveState: () => { try { saveState(); } catch {} },
     refreshUI: () => {
-      try { if (typeof updateAccountUI === "function") updateAccountUI(); } catch {}
-      try { if (typeof updateHeader === "function") updateHeader(); } catch {}
-      try { if (typeof renderPositions === "function") renderPositions(); } catch {}
-      try { if (typeof updateOrderPanel === "function") updateOrderPanel(); } catch {}
-      try { if (typeof updateTradeFooter === "function") updateTradeFooter(); } catch {}
-      try { if (typeof updateMarginInfo === "function") updateMarginInfo(); } catch {}
+      try { updateUI(); } catch {}
+      try { updateCountdownBadge(); } catch {}
+      try { renderPositionOverlays(); } catch {}
     },
     openSheet: (h, b) => openSheet(h, b),
     closeSheet: () => closeSheet(),
@@ -3018,6 +2703,54 @@
   }
   if (window.LotInputEngine && typeof window.LotInputEngine.attach === "function") {
     window.LotInputEngine.attach(window.__TP_APP_BRIDGE);
+  }
+
+  window.__TP_OVERLAY_BRIDGE = {
+    state,
+    mainSeries: () => mainSeries,
+    cfg,
+    getPriceScaleWidth,
+    fmtComma,
+    fmtSignedUSD,
+    fmtCompactPnL,
+    getLastPrice: () => lastPrice,
+    getTradeSnap: () => tradeSnap,
+    calcPosPnL,
+    calcProjectedPnL,
+    getSelectedPosId: () => selectedPosId,
+    getDraftEdit: () => draftEdit,
+    getActiveDrag: () => activeDrag,
+    getEffectiveSL,
+    getEffectiveTP,
+    beginDrag,
+    openAccountDrawer: () => openAccountDrawer("open"),
+    onSelectPos: (posId) => {
+      if (selectedPosId === posId && (!draftEdit || !draftEdit.dirty)) clearPositionSelection();
+      else selectPosition(posId);
+    },
+    onClosePos: (posId) => closePosition(posId, "Manual"),
+    onCloseCluster: (posIds) => {
+      let total = 0;
+      [...posIds].forEach((id) => { total += closePosition(id, "Manual", null, { silentAnim: true }) || 0; });
+      showClosePnLAnim(total);
+    },
+    onRemoveTPSL: (posId, kind) => {
+      const cur = state.positions.find((x) => x.id === posId);
+      if (!cur) return;
+      if (draftEdit && draftEdit.posId === cur.id && draftEdit.dirty) {
+        draftEdit[kind] = null;
+        renderPositionOverlays();
+        updateBottomMode();
+      } else {
+        cur[kind] = null;
+        saveState();
+        renderPositionOverlays();
+        showPositionModifiedCard(cur);
+      }
+    }
+  };
+  if (window.PositionOverlayEngine && typeof window.PositionOverlayEngine.attach === "function") {
+    window.PositionOverlayEngine.attach(window.__TP_OVERLAY_BRIDGE);
   }
 
   // --- __TP_FEED_WATCHDOG: Never hang on Loading + REST live tick fallback ---

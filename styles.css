@@ -5314,3 +5314,72 @@ html.tp-kb-open .app {
   background: transparent !important;
   flex-shrink: 0 !important;
 }
+
+/* ==========================================================================
+   Step 8.8: Exact Exness Inline Dotted Stop Out Row + Cluster Pin Styling
+   ========================================================================== */
+.ex-so-row {
+  position: absolute !important;
+  top: 0 !important;
+  transform: translate3d(0, -50%, 0) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding-right: 6px !important;
+  padding-left: 0 !important;
+  pointer-events: none !important;
+  z-index: 12 !important;
+  box-sizing: border-box !important;
+}
+
+.ex-so-row.left-scale {
+  flex-direction: row-reverse !important;
+  padding-right: 0 !important;
+  padding-left: 6px !important;
+}
+
+.ex-so-dots {
+  flex: 1 1 auto !important;
+  height: 1px !important;
+  min-width: 12px !important;
+  background: repeating-linear-gradient(
+    to right,
+    rgba(224, 76, 67, 0.85) 0px,
+    rgba(224, 76, 67, 0.85) 2px,
+    transparent 2px,
+    transparent 5px
+  ) !important;
+}
+
+.ex-so-row .ex-so-label {
+  position: static !important;
+  transform: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #e04c43 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap.is-cluster .ex-lot-seg {
+  gap: 5px !important;
+  padding: 0 7px 0 5px !important;
+}
+
+.ex-cl-cnt {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.28) !important;
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}

@@ -77,9 +77,10 @@
 
     window.__TP_LIVE_QUOTE = q;
 
+    let applied = false;
     if (!q.mismatch) {
       if (bridge && typeof bridge.applyLiveQuote === "function") {
-        bridge.applyLiveQuote(q.bid, q.ask, q.ts);
+        applied = Boolean(bridge.applyLiveQuote(q.bid, q.ask, q.ts));
       }
       paintTradeButtons(q.bid, q.ask);
     }
@@ -87,7 +88,7 @@
     if (window.OrderInfoEngine && typeof window.OrderInfoEngine.syncFromQuote === "function") {
       window.OrderInfoEngine.syncFromQuote(q);
     }
-    if (st && Array.isArray(st.positions) && st.positions.length && bridge && typeof bridge.refreshUI === "function") {
+    if (!applied && st && Array.isArray(st.positions) && st.positions.length && bridge && typeof bridge.refreshUI === "function") {
       bridge.refreshUI();
     }
   }
