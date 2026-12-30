@@ -267,7 +267,7 @@
       lastFitKey = "";
       return;
     }
-    const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 22;
+    const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 6;
     if (!availW || availW < 40) return;
     const len = (footerFitEl.textContent || "").length;
     const fitKey = availW + ":" + len;
@@ -276,7 +276,7 @@
     lastFitKey = fitKey;
 
     footerFitEl.style.setProperty("transform", "none", "important");
-    footerFitEl.style.setProperty("font-size", "12.4px", "important");
+    footerFitEl.style.setProperty("font-size", "11.8px", "important");
     const natW = Math.ceil(footerFitEl.getBoundingClientRect().width) + 4;
 
     if (natW > availW) {
