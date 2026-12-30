@@ -5188,3 +5188,26 @@ html.tp-kb-open .app {
   min-width: 0 !important;
   overflow: hidden !important;
 }
+
+/* ==========================================================================
+   Step 8.2: Final Anti-Shift Open Bar + Toast Clearance Polish
+   ========================================================================== */
+#open-top-strip {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) 82px 82px !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+}
+
+#btn-close-prof,
+#btn-close-all {
+  width: 82px !important;
+  min-width: 82px !important;
+  justify-self: end !important;
+}
+
+#mod-card,
+.mod-card {
+  bottom: 118px !important;
+  z-index: 45 !important;
+}
