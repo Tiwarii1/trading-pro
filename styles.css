@@ -4503,3 +4503,58 @@ html, body {
   color: #dce5ec;
   padding-top: 2px;
 }
+
+/* ==========================================================================
+   Step 7.6: Exact Reference Bottom Footer Line & Bold 23px Serif (i) Icon
+   ========================================================================== */
+.oi-footer-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 12px 10px !important;
+  min-height: 36px !important;
+}
+
+.oi-footer-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 12.2px;
+  font-weight: 400 !important;
+  color: #9eaab5 !important;
+  letter-spacing: -0.1px !important;
+  line-height: 1.25 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+
+.oi-footer-btn {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #9eaab5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.oi-footer-btn svg,
+.oi-footer-svg {
+  width: 23px !important;
+  height: 23px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.oi-yellow-svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block !important;
+}

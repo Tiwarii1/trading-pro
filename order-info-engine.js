@@ -55,17 +55,17 @@
   }
 
   // Exact crisp bottom footer (i) SVG matching reference screenshot
-  const FOOTER_INFO_SVG = `<svg class="oi-footer-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.4" stroke="currentColor" stroke-width="1.6"/>
-    <circle cx="12" cy="7.7" r="1.15" fill="currentColor"/>
-    <path d="M10.7 11.1h1.5v5.3M10.5 16.5h3.1" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  const FOOTER_INFO_SVG = `<svg class="oi-footer-svg" width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.7" stroke="currentColor" stroke-width="1.85"/>
+    <circle cx="12" cy="7.55" r="1.35" fill="currentColor"/>
+    <path d="M9.9 10.6H13.12V15.95H14.3V17.25H9.7V15.95H10.88V11.85H9.9V10.6Z" fill="currentColor"/>
   </svg>`;
 
   // Exact crisp yellow (i) SVG inside Order information drawer
-  const YELLOW_INFO_SVG = `<svg class="oi-yellow-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.3" stroke="currentColor" stroke-width="1.75"/>
-    <circle cx="12" cy="7.7" r="1.2" fill="currentColor"/>
-    <path d="M10.8 11.1h1.4v5.3M10.5 16.5h3.1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  const YELLOW_INFO_SVG = `<svg class="oi-yellow-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.6" stroke="currentColor" stroke-width="1.85"/>
+    <circle cx="12" cy="7.55" r="1.35" fill="currentColor"/>
+    <path d="M9.9 10.6H13.12V15.95H14.3V17.25H9.7V15.95H10.88V11.85H9.9V10.6Z" fill="currentColor"/>
   </svg>`;
 
   function parseNum(txt) {
@@ -194,12 +194,27 @@
     };
   }
 
+  function autoFitFooterText() {
+    if (!footerTextEl) return;
+    let sz = 12.2;
+    footerTextEl.style.fontSize = sz + "px";
+    while (sz > 9.4 && footerTextEl.scrollWidth > footerTextEl.clientWidth + 1) {
+      sz = Number((sz - 0.25).toFixed(2));
+      footerTextEl.style.fontSize = sz + "px";
+    }
+  }
+
   function updateFooterLive(snap) {
     if (!footerTextEl) return;
     const line = `Spread: ${fmtPlain(snap.spread, snap.spreadDecimals)} | Fees: ~ ${fmtPlain(snap.totalFeesAcc, 2)} ${snap.currency} | Margin: ${fmtPlain(snap.marginAcc, 2)} ${snap.currency} (1:${snap.leverage})`;
     if (footerTextEl.textContent !== line) {
       isWritingFooter = true;
-      try { footerTextEl.textContent = line; } finally { isWritingFooter = false; }
+      try {
+        footerTextEl.textContent = line;
+      } finally {
+        isWritingFooter = false;
+      }
+      autoFitFooterText();
     }
   }
 
@@ -340,60 +355,53 @@
   }
 
   function locateFooterDom() {
-    // Locate the footer element containing Spread / Fees / Margin safely
-    const candidates = document.querySelectorAll("div, footer, section");
-    let foundText = null;
-    for (const el of candidates) {
-      if (el.children.length <= 2 && /Spread:/i.test(el.textContent) && /Margin:/i.test(el.textContent)) {
-        foundText = el;
-        break;
-      }
-    }
-    if (!foundText) return;
-
-    // Determine exact text span vs parent row containing the info button
-    let row = foundText;
-    let btn = row.querySelector("button");
-    if (!btn && row.parentElement) {
-      btn = row.parentElement.querySelector("button");
-      if (btn) row = row.parentElement;
-    }
+    // Walk all elements containing both Spread: and Margin: and pick the deepest one with a button
+    const all = [...document.querySelectorAll("div, footer, section")];
+    const matching = all.filter((el) => /Spread:/i.test(el.textContent) && /Margin:/i.test(el.textContent) && el.querySelector("button"));
+    if (!matching.length) return;
+    // Deepest matching container is the exact bottom footer bar
+    matching.sort((a, b) => a.querySelectorAll("*").length - b.querySelectorAll("*").length);
+    const row = matching[0];
+    const btn = row.querySelector("button");
+    if (!btn) return;
 
     footerRowEl = row;
     footerRowEl.classList.add("oi-footer-bar");
 
-    // Pick the leaf node holding the "Spread: ... | Margin: ..." text
-    const textNodeHolder = [...footerRowEl.querySelectorAll("span, div")]
-      .find((n) => n !== btn && !n.contains(btn) && /Spread:/i.test(n.textContent));
-    footerTextEl = textNodeHolder || (foundText !== btn ? foundText : null);
-    if (footerTextEl) footerTextEl.classList.add("oi-footer-text");
+    // Pick or reuse the exact text node holder inside the footer row (excluding the button)
+    let txtHolder = [...row.children].find((ch) => ch !== btn && !ch.contains(btn) && /Spread:/i.test(ch.textContent));
+    if (!txtHolder) {
+      txtHolder = [...row.querySelectorAll("span, div, p")].find((n) => n !== btn && !n.contains(btn) && /Spread:/i.test(n.textContent));
+    }
+    if (!txtHolder) {
+      txtHolder = document.createElement("span");
+      row.insertBefore(txtHolder, btn);
+    }
+    footerTextEl = txtHolder;
+    footerTextEl.classList.add("oi-footer-text");
 
-    if (btn) {
-      infoBtnEl = btn;
-      infoBtnEl.classList.add("oi-footer-btn");
-      infoBtnEl.setAttribute("aria-label", "Order information");
-      infoBtnEl.innerHTML = FOOTER_INFO_SVG;
+    infoBtnEl = btn;
+    infoBtnEl.classList.add("oi-footer-btn");
+    infoBtnEl.setAttribute("aria-label", "Order information");
+    infoBtnEl.innerHTML = FOOTER_INFO_SVG;
 
-      if (!infoBtnEl.dataset.oiBound) {
-        infoBtnEl.dataset.oiBound = "1";
-        infoBtnEl.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          openTip = null;
-          openOrderInfoSheet();
-        }, true);
-      }
+    if (!infoBtnEl.dataset.oiBound) {
+      infoBtnEl.dataset.oiBound = "1";
+      infoBtnEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openTip = null;
+        openOrderInfoSheet();
+      }, true);
     }
 
-    // Observe footer text so even if app.js rewrites it, we keep AccountEngine currency/leverage synced
     if (domObserver) domObserver.disconnect();
-    if (footerTextEl) {
-      domObserver = new MutationObserver(() => {
-        if (isWritingFooter) return;
-        syncNow();
-      });
-      domObserver.observe(footerTextEl, { childList: true, characterData: true, subtree: true });
-    }
+    domObserver = new MutationObserver(() => {
+      if (isWritingFooter) return;
+      syncNow();
+    });
+    domObserver.observe(footerTextEl, { childList: true, characterData: true, subtree: true });
+    window.addEventListener("resize", autoFitFooterText);
   }
 
   function attach(appBridge) {
