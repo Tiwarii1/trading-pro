@@ -2824,6 +2824,31 @@
     getState: () => state,
     getLastPrice: () => (typeof lastPrice === "number" ? lastPrice : 0),
     getCfg: () => (typeof cfg === "function" ? cfg() : null),
+    getBars: () => (typeof bars !== "undefined" && Array.isArray(bars) ? bars : []),
+    applyLiveQuote: (bid, ask, ts) => {
+      try {
+        if (typeof replay !== "undefined" && replay && replay.active) return false;
+        if (typeof bars === "undefined" || !Array.isArray(bars) || !bars.length || typeof mainSeries === "undefined" || !mainSeries) return false;
+        const tfSec = (typeof TF_SEC !== "undefined" && TF_SEC[state.tf]) ? TF_SEC[state.tf] : 60;
+        const bTime = Math.floor((ts || Date.now()) / 1000 / tfSec) * tfSec;
+        const last = bars[bars.length - 1];
+        if (last && last.time === bTime) {
+          last.close = bid;
+          if (bid > last.high) last.high = bid;
+          if (bid < last.low) last.low = bid;
+          mainSeries.update(last);
+        } else if (!last || bTime > last.time) {
+          const nb = { time: bTime, open: last ? last.close : bid, high: bid, low: bid, close: bid };
+          bars.push(nb);
+          mainSeries.update(nb);
+        }
+        lastPrice = bid;
+        if (typeof updateHeader === "function") updateHeader();
+        return true;
+      } catch {
+        return false;
+      }
+    },
     saveState: () => { try { saveState(); } catch {} },
     refreshUI: () => {
       try { if (typeof updateAccountUI === "function") updateAccountUI(); } catch {}
@@ -2842,6 +2867,9 @@
   }
   if (window.OrderInfoEngine && typeof window.OrderInfoEngine.attach === "function") {
     window.OrderInfoEngine.attach(window.__TP_APP_BRIDGE);
+  }
+  if (window.LiveSyncEngine && typeof window.LiveSyncEngine.attach === "function") {
+    window.LiveSyncEngine.attach(window.__TP_APP_BRIDGE);
   }
 
   // --- __TP_FEED_WATCHDOG: Never hang on Loading + REST live tick fallback ---

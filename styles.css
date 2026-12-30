@@ -2358,9 +2358,9 @@ html, body {
 }
 
 #btn-close-prof.is-hidden {
-  width: 0 !important;
-  max-width: 0 !important;
-  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
   margin-right: 0 !important;
   padding: 0 !important;
   opacity: 0 !important;
@@ -4325,7 +4325,7 @@ html, body {
 }
 
 .oi-footer-text {
-  font-size: 13px !important;
+  font-size: 12.2px;
   color: #9ba8b4 !important;
   letter-spacing: 0.05px;
   font-variant-numeric: tabular-nums;
@@ -4518,7 +4518,7 @@ html, body {
 
 .oi-footer-text {
   flex: 1 1 auto !important;
-  min-width: 0 !important;
+  min-width: 100% !important;
   font-size: 12.2px;
   font-weight: 400 !important;
   color: #9eaab5 !important;
@@ -4557,4 +4557,204 @@ html, body {
   width: 22px !important;
   height: 22px !important;
   display: block !important;
+}
+
+/* ==========================================================================
+   Step 7.7: Zero-Overlap Footer Bar + Guaranteed Auto-Fit Before (i) Icon
+   ========================================================================== */
+.oi-footer-bar {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 12px 10px !important;
+  min-height: 38px !important;
+}
+
+.oi-footer-text {
+  display: block !important;
+  position: static !important;
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  padding-right: 4px !important;
+  font-weight: 400 !important;
+  color: #9eaab5 !important;
+  letter-spacing: -0.15px !important;
+  line-height: 1.25 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+
+.oi-footer-btn {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 26px !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #9eaab5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 2 !important;
+}
+
+.oi-footer-btn svg,
+.oi-footer-svg {
+  width: 23px !important;
+  height: 23px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+/* ==========================================================================
+   Step 7.8: CSS Grid Zero-Overlap Footer + Transform Auto-Fit + Fees Editor
+   ========================================================================== */
+.oi-footer-bar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 28px !important;
+  align-items: center !important;
+  column-gap: 6px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 6px 10px 9px !important;
+  min-height: 36px !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.oi-footer-text {
+  grid-column: 1 !important;
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+}
+
+.oi-footer-fit {
+  display: inline-block !important;
+  transform-origin: left center !important;
+  white-space: nowrap !important;
+  font-size: 12.2px !important;
+  font-weight: 400 !important;
+  color: #9eaab5 !important;
+  letter-spacing: -0.05px !important;
+  font-variant-numeric: tabular-nums !important;
+  vertical-align: middle !important;
+}
+
+.oi-footer-btn {
+  grid-column: 2 !important;
+  justify-self: end !important;
+  position: static !important;
+  inset: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #9eaab5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 3 !important;
+}
+
+#btn-sell, #btn-buy, #btn-sell *, #btn-buy * {
+  font-variant-numeric: tabular-nums !important;
+}
+
+.oi-tappable {
+  cursor: pointer;
+}
+
+.oi-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.oi-preset {
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #263643;
+  background: #141f28;
+  color: #b7c4cf;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.oi-preset.on {
+  background: #142534;
+  border-color: #2f5578;
+  color: #ecc528;
+}
+
+.oi-custom-fee-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.oi-custom-fee-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid #263643;
+  background: #0d141a;
+  color: #eef4f8;
+  padding: 0 9px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.oi-feed-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #1b2630;
+  font-size: 11.5px;
+  color: #7d8f9e;
+}
+
+.oi-feed-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.oi-feed-dot.live {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+}
+
+.oi-feed-dot.est {
+  background: #eab308;
 }
