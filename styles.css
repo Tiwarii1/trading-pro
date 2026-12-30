@@ -5121,3 +5121,148 @@ html.tp-kb-open .app {
   height: 22px !important;
   color: #9eaab5 !important;
 }
+
+/* ==========================================================================
+   Step 8.6: Exness "Stop Out" Label + Razor-Straight Position Pin Alignment
+   ========================================================================== */
+.ex-track-stopout {
+  z-index: 11 !important;
+}
+
+.ex-line.stopout {
+  border-top: 1px dashed #e04c43 !important;
+  opacity: 0.92 !important;
+}
+
+.ex-so-label {
+  position: absolute !important;
+  bottom: 4px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #e04c43 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.05px !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  z-index: 12 !important;
+  text-shadow: 0 1px 2px rgba(15, 21, 26, 0.95) !important;
+}
+
+.ex-axis-tag {
+  top: 0 !important;
+  transform: translate3d(0, calc(-50% + var(--dy-tag, 0px)), 0) !important;
+  transition: none !important;
+}
+
+.ex-axis-tag.stopout {
+  background: #d9463e !important;
+  color: #ffffff !important;
+  border: 1px solid #e0524b !important;
+  font-weight: 600 !important;
+  z-index: 13 !important;
+}
+
+.ex-axis-tag.is-buried {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Uniform razor-straight Exness pin columns (TP | SL | Lot | PnL | X) */
+.ex-pos-wrap {
+  top: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  height: 24px !important;
+  transform-origin: left center !important;
+  transform: translate3d(0, calc(-50% + var(--dy-pin, 0px)), 0) scale(var(--pin-sc, 1)) !important;
+  will-change: transform;
+}
+
+.ex-pos-wrap.is-buried {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ex-pos-wrap .ex-chip-btn {
+  width: 27px !important;
+  min-width: 27px !important;
+  height: 24px !important;
+  flex-shrink: 0 !important;
+  background: #0f151a !important;
+}
+
+.ex-pos-wrap .ex-main-pin {
+  display: inline-flex !important;
+  align-items: stretch !important;
+  height: 24px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  background: #0f151a !important;
+  box-sizing: border-box !important;
+}
+
+.ex-pos-wrap .ex-lot-seg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 100% !important;
+  padding: 0 4px !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap.pin-full .ex-pnl-seg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 90px !important;
+  min-width: 90px !important;
+  height: 100% !important;
+  padding: 0 6px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap.pin-compact .ex-pnl-seg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  height: 100% !important;
+  padding: 0 5px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.ex-pos-wrap .ex-x-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+  flex-shrink: 0 !important;
+}
