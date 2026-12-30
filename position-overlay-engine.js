@@ -532,7 +532,73 @@
     });
   }
 
+
+  let panFadeBound = false;
+  function bindChartPanFade() {
+    if (panFadeBound) return;
+    const chartEl = document.getElementById("chart-container");
+    const overlayEl = document.getElementById("pos-overlay");
+    if (!chartEl || !overlayEl) return;
+    panFadeBound = true;
+
+    let activePtrId = null;
+    let startX = 0;
+    let startY = 0;
+    let wheelTimer = null;
+
+    const setPanning = (on) => {
+      overlayEl.classList.toggle("tp-chart-panning", Boolean(on));
+    };
+
+    const isOverlayInteractive = (target) =>
+      Boolean(target && target.closest && target.closest(".ex-pos-wrap, .ex-tpsl-pin, .ex-axis-tag"));
+
+    chartEl.addEventListener("pointerdown", (e) => {
+      if (isOverlayInteractive(e.target)) return;
+      activePtrId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener("pointermove", (e) => {
+      if (activePtrId === null || e.pointerId !== activePtrId) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 3) {
+        setPanning(true);
+      }
+    }, { passive: true });
+
+    const endPtr = (e) => {
+      if (activePtrId !== null && (!e || e.pointerId === activePtrId)) {
+        activePtrId = null;
+        setPanning(false);
+      }
+    };
+    window.addEventListener("pointerup", endPtr, { passive: true });
+    window.addEventListener("pointercancel", endPtr, { passive: true });
+    window.addEventListener("blur", () => { activePtrId = null; setPanning(false); });
+
+    // Multi-finger pinch zoom support on mobile
+    chartEl.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length >= 2) setPanning(true);
+    }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      if (!e.touches || e.touches.length === 0) {
+        activePtrId = null;
+        setPanning(false);
+      }
+    }, { passive: true });
+    window.addEventListener("touchcancel", () => { activePtrId = null; setPanning(false); }, { passive: true });
+
+    // Desktop mouse-wheel zoom support
+    chartEl.addEventListener("wheel", () => {
+      setPanning(true);
+      if (wheelTimer) clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => setPanning(false), 180);
+    }, { passive: true });
+  }
+
   function attach(overlayBridge) {
+    bindChartPanFade();
     B = overlayBridge;
     lastLayoutSig = "";
     render();

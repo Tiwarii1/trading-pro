@@ -5456,3 +5456,33 @@ body.tp-pos-selected .oi-footer-bar {
 .ex-cl-badge.show {
   display: inline-flex !important;
 }
+
+/* ==========================================================================
+   Step 9.1: Exness Chart-Pan Translucent Positions + Slightly Bold Footer Text
+   ========================================================================== */
+#pos-overlay .ex-pos-wrap,
+#pos-overlay .ex-tpsl-pin,
+#pos-overlay .ex-so-row,
+#pos-overlay .ex-line {
+  transition: opacity 0.14s ease !important;
+}
+
+#pos-overlay.tp-chart-panning .ex-pos-wrap,
+#pos-overlay.tp-chart-panning .ex-tpsl-pin,
+#pos-overlay.tp-chart-panning .ex-so-row {
+  opacity: 0.42 !important;
+  pointer-events: none !important;
+}
+
+#pos-overlay.tp-chart-panning .ex-line {
+  opacity: 0.55 !important;
+}
+
+/* Slightly bolder & crisper bottom footer text (medium 500, zero clipping) */
+.oi-footer-fit,
+#info-text {
+  font-weight: 500 !important;
+  color: #b2bec8 !important;
+  letter-spacing: -0.04px !important;
+  -webkit-font-smoothing: antialiased;
+}

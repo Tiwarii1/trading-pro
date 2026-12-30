@@ -267,7 +267,7 @@
       lastFitKey = "";
       return;
     }
-    const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 6;
+    const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 10;
     if (!availW || availW < 40) return;
     const len = (footerFitEl.textContent || "").length;
     const fitKey = availW + ":" + len;
