@@ -1877,8 +1877,8 @@
     const profCnt = snap.profCount;
 
     const badge = $("acc-badge");
-    badge.className = "acc-badge " + (state.badgeMode === "demo" ? "" : state.badgeMode);
-    badge.textContent = state.badgeMode === "real" ? "Real" : "Demo";
+    if (badge) { badge.className = "acc-badge " + (state.badgeMode === "demo" ? "" : state.badgeMode); }
+    if (badge) { badge.textContent = state.badgeMode === "real" ? "Real" : "Demo"; }
     $("header-equity").textContent = `${fmtMoney(equity)} ${state.currency}`;
     $("btn-oneclick").classList.toggle("on", state.oneClick);
 
