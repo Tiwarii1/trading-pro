@@ -2199,7 +2199,7 @@
       <div class="sheet-sep"></div>
       <button class="sheet-item" data-act="more">
         <span class="left">
-          <span class="check-slot"><svg width="19" height="19" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><polygon points="14 3.5 22.5 8.5 22.5 19.5 14 24.5 5.5 19.5 5.5 8.5"/><circle cx="14" cy="14" r="3.2"/></svg></span>
+          <span class="check-slot"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><polygon points="7.5 4.2 16.5 4.2 21 12 16.5 19.8 7.5 19.8 3 12"/><circle cx="12" cy="12" r="3.1"/></svg></span>
           <span>More settings...</span>
         </span>
       </button>

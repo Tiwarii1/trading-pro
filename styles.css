@@ -3932,3 +3932,54 @@ html, body {
   width: 25px !important;
   height: 25px !important;
 }
+
+/* ==========================================================================
+   Step 6.13: Exact Flat-Top Scale Settings Hexagon & Yellow-in-Box log/auto
+   ========================================================================== */
+.chart-meta {
+  padding: 0 10px 0 14px;
+}
+
+.meta-right {
+  gap: 5px;
+  align-items: center;
+}
+
+#utc-clock {
+  margin-right: 6px;
+}
+
+.meta-btn {
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #cfd8e0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+#btn-pct {
+  min-width: 26px;
+  font-size: 14.5px;
+}
+
+.meta-btn.active,
+#btn-pct.active,
+#btn-log.active,
+#btn-auto.active {
+  background: #142534 !important;
+  color: #ecc528 !important;
+  font-weight: 400;
+}
+
+#btn-pct:not(.active),
+#btn-log:not(.active),
+#btn-auto:not(.active) {
+  background: transparent !important;
+  color: #cfd8e0 !important;
+}
