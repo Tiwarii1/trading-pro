@@ -2725,4 +2725,24 @@
   applyChartOptions();
   loadChart();
   requestAnimationFrame(replayFrame);
+
+  // --- Modular Account Engine Bridge ---
+  window.__TP_APP_BRIDGE = {
+    getState: () => state,
+    saveState: () => { try { saveState(); } catch {} },
+    refreshUI: () => {
+      try { if (typeof updateAccountUI === "function") updateAccountUI(); } catch {}
+      try { if (typeof updateHeader === "function") updateHeader(); } catch {}
+      try { if (typeof renderPositions === "function") renderPositions(); } catch {}
+      try { if (typeof updateOrderPanel === "function") updateOrderPanel(); } catch {}
+      try { if (typeof updateTradeFooter === "function") updateTradeFooter(); } catch {}
+      try { if (typeof updateMarginInfo === "function") updateMarginInfo(); } catch {}
+    },
+    openSheet: (h, b) => openSheet(h, b),
+    closeSheet: () => closeSheet(),
+    showToast: (m) => showToast(m)
+  };
+  if (window.AccountEngine && typeof window.AccountEngine.attach === "function") {
+    window.AccountEngine.attach(window.__TP_APP_BRIDGE);
+  }
 })();

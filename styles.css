@@ -3983,3 +3983,333 @@ html, body {
   background: transparent !important;
   color: #cfd8e0 !important;
 }
+
+/* ==========================================================================
+   Step 7.0: Clean Real-Style Header Pill (Zero Demo Badge) & Account Manager
+   ========================================================================== */
+.tp-acc-pill {
+  height: 38px !important;
+  min-width: 132px;
+  padding: 0 12px 0 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid #263440 !important;
+  background: rgba(16, 23, 29, 0.92) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  color: #edf3f7 !important;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.tp-acc-pill:active {
+  background: #17222b !important;
+  border-color: #354959 !important;
+}
+
+.tp-acc-pill.has-tag {
+  padding-left: 10px !important;
+}
+
+.acc-pill-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: #34d399;
+  letter-spacing: 0.2px;
+}
+
+.acc-pill-badge[hidden] {
+  display: none !important;
+}
+
+#header-equity {
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.15px;
+  color: #eef4f8 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Account Manager Bottom Sheet */
+.acc-sheet-wrap {
+  padding: 4px 16px 22px;
+}
+
+.acc-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.acc-head-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #f0f5f9;
+}
+
+.acc-head-sub {
+  font-size: 12px;
+  color: #8494a2;
+  margin-top: 2px;
+}
+
+.acc-add-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #2b3c4a;
+  background: #16212a;
+  color: #e6eef4;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.acc-summary-card {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #121b22;
+  border: 1px solid #202d38;
+  margin-bottom: 14px;
+}
+
+.acc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.acc-stat:first-child {
+  grid-column: 1 / -1;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #1d2933;
+}
+
+.acc-stat-lbl {
+  font-size: 11.5px;
+  color: #7f909e;
+}
+
+.acc-stat-val {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #e9f0f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-stat-val.big {
+  font-size: 20px;
+}
+
+.acc-stat-val.pos {
+  color: #22c55e;
+}
+
+.acc-stat-val.neg {
+  color: #f04438;
+}
+
+.acc-funds-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.acc-funds-box input {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #263542;
+  background: #10181f;
+  color: #eef4f8;
+  padding: 0 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-funds-btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.acc-fbtn {
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid #263542;
+  background: #17222b;
+  color: #e8eff5;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.acc-fbtn.dep {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+}
+
+.acc-fbtn.wd {
+  background: rgba(240, 68, 56, 0.14);
+  border-color: rgba(240, 68, 56, 0.35);
+  color: #f87171;
+}
+
+.acc-sec-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  color: #7c8d9b;
+  margin: 14px 0 8px;
+}
+
+.acc-seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.acc-seg {
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid #24333f;
+  background: #131c24;
+  color: #a7b6c2;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.acc-seg.on {
+  background: #142534;
+  border-color: #2b4a66;
+  color: #ecc528;
+  font-weight: 500;
+}
+
+.acc-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px;
+  font-size: 14px;
+  color: #dce5ec;
+  border-top: 1px solid #1c2832;
+  border-bottom: 1px solid #1c2832;
+}
+
+.acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid #1f2d38;
+  background: #121b22;
+  cursor: pointer;
+}
+
+.acc-item.active {
+  border-color: #2e5375;
+  background: #14222f;
+}
+
+.acc-item-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.acc-item-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #edf3f7;
+}
+
+.acc-item-meta {
+  font-size: 12px;
+  color: #8394a2;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-mini-tag {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  margin-left: 6px;
+}
+
+.acc-del-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #8595a3;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.acc-form {
+  padding: 10px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.acc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.acc-field label {
+  font-size: 12px;
+  color: #8898a6;
+}
+
+.acc-field input,
+.acc-field select {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #263542;
+  background: #10181f;
+  color: #eef4f8;
+  padding: 0 10px;
+  font-size: 14.5px;
+}
+
+.acc-primary-btn {
+  margin-top: 4px;
+  height: 42px;
+  border-radius: 9px;
+  border: none;
+  background: #1a9bf0;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
