@@ -1132,6 +1132,7 @@
       return;
     }
 
+    const fmtLotPin = (v) => String(Number((Number(v) || 0).toFixed(2)));
     const active = state.positions.filter((p) => p.symbol === state.symbol);
     const needed = new Set();
     const psW = getPriceScaleWidth();
@@ -1174,7 +1175,7 @@
       }
     }
 
-    // 2. Potential Stop Out line + exact Exness "Stop Out" text label + solid red axis tag
+    // 2. Potential Stop Out line + centered Exness "Stop Out" mask label + solid red axis tag
     if (state.showOnChart.stopOutLine && active.length > 0 && active.length === state.positions.length) {
       const sameDir = active.every((p) => p.side === active[0].side);
       if (sameDir) {
@@ -1185,7 +1186,7 @@
           const dist = state.balance / mult;
           const soPrice = active[0].side === "BUY" ? (avgEntry - dist) : (avgEntry + dist);
           const ySO = mainSeries.priceToCoordinate(soPrice);
-          if (ySO !== null && Number.isFinite(ySO) && ySO > 12 && ySO < chartH - 28) {
+          if (ySO !== null && Number.isFinite(ySO) && ySO > 14 && ySO < chartH - 28) {
             const soKey = "stopout-line";
             needed.add(soKey);
             let el = root.querySelector(`[data-key="${soKey}"]`);
@@ -1211,17 +1212,16 @@
 
             soLbl.textContent = "Stop Out";
             if (isLeft) {
-              soLbl.style.left = `${psW + 6}px`;
+              soLbl.style.left = `${psW + 4}px`;
               soLbl.style.right = "auto";
             } else {
-              soLbl.style.right = `${psW + 6}px`;
+              soLbl.style.right = `${psW + 4}px`;
               soLbl.style.left = "auto";
             }
 
             tag.className = `ex-axis-tag stopout ${isLeft ? "left-scale" : ""}`;
             tag.style.width = `${psW}px`;
             tag.style.setProperty("--dy-tag", "0px");
-            tag.style.display = "flex";
             tag.textContent = fmtComma(soPrice);
             el.style.transform = `translate3d(0, ${Math.round(ySO)}px, 0)`;
             placedTagYs.push(ySO);
@@ -1230,21 +1230,20 @@
       }
     }
 
-    // 3. Pre-calculate smart non-overlapping vertical slots for Pins & Axis Tags
+    // 3. Anti-overlap vertical slots for Pins (31px pitch) & Axis Tags (21px pitch)
     const visibleEntries = active
       .map((pos, idx) => ({ pos, idx, yEntry: mainSeries.priceToCoordinate(pos.entry) }))
       .filter((x) => x.yEntry !== null && Number.isFinite(x.yEntry) && x.yEntry > -12 && x.yEntry < chartH - 24);
 
-    // Priority: selected / dragged position first, then newest positions
     const prioritized = [...visibleEntries].sort((a, b) => {
       const aPri = (a.pos.id === selectedPosId || (activeDrag && activeDrag.posId === a.pos.id)) ? -1 : a.idx;
       const bPri = (b.pos.id === selectedPosId || (activeDrag && activeDrag.posId === b.pos.id)) ? -1 : b.idx;
       return aPri - bPri;
     });
 
-    const PIN_H = 27;
-    const MAX_PIN_DRIFT = 34;
-    const TAG_H = 20;
+    const PIN_H = 31;
+    const MAX_PIN_DRIFT = 36;
+    const TAG_H = 21;
     const MAX_TAG_DRIFT = 46;
     const placedPinYs = [];
     const layoutById = Object.create(null);
@@ -1256,7 +1255,7 @@
       for (const off of [0, -PIN_H, PIN_H, -PIN_H * 2, PIN_H * 2]) {
         if (Math.abs(off) > MAX_PIN_DRIFT) continue;
         const cy = y + off;
-        if (cy < 14 || cy > chartH - 34) continue;
+        if (cy < 16 || cy > chartH - 36) continue;
         if (placedPinYs.every((py) => Math.abs(py - cy) >= PIN_H)) {
           dyPin = off;
           pinHidden = false;
@@ -1270,7 +1269,7 @@
       for (const off of [0, -TAG_H, TAG_H, -TAG_H * 2, TAG_H * 2]) {
         if (Math.abs(off) > MAX_TAG_DRIFT) continue;
         const cy = y + off;
-        if (cy < 10 || cy > chartH - 30) continue;
+        if (cy < 12 || cy > chartH - 30) continue;
         if (placedTagYs.every((ty) => Math.abs(ty - cy) >= TAG_H)) {
           dyTag = off;
           tagHidden = false;
@@ -1282,14 +1281,15 @@
       layoutById[item.pos.id] = { dyPin, pinHidden, dyTag, tagHidden };
     }
 
-    // Shared horizontal anchor so EVERY position pin aligns in a razor-straight column
+    // 4. Shared global geometry anchors (Entry + TP + SL all align on the same vertical columns)
     const plotStart = isLeft ? psW : 0;
     const plotEnd = isLeft ? chartW : Math.max(120, chartW - psW);
-    const fixedLeft = Math.round(plotStart + (drawerOpen ? 6 : 12));
-    const maxAvailW = Math.max(140, (plotEnd - 10) - fixedLeft);
+    const fixedLeft = Math.round(plotStart + (drawerOpen ? 5 : 14));
+    const maxAvailW = Math.max(160, (plotEnd - 6) - fixedLeft);
     const renderedWraps = [];
+    const renderedTpsl = [];
 
-    // 4. Open Positions + Their TP / SL Lines
+    // 5. Render Open Positions + Their TP / SL Lines
     active.forEach((pos) => {
       const effSL = getEffectiveSL(pos);
       const effTP = getEffectiveTP(pos);
@@ -1306,12 +1306,12 @@
           el.innerHTML = `
             <div class="ex-line"></div>
             <div class="ex-pos-wrap">
-              <button class="ex-chip-btn tp"><svg class="ex-chip-svg" width="27" height="24" viewBox="0 0 29 26" aria-hidden="true"><rect x="0.75" y="0.75" width="27.5" height="24.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="0.55 2.2" stroke-linecap="round" stroke-opacity="0.86"/></svg><span>TP</span></button>
-              <button class="ex-chip-btn sl"><svg class="ex-chip-svg" width="27" height="24" viewBox="0 0 29 26" aria-hidden="true"><rect x="0.75" y="0.75" width="27.5" height="24.5" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="0.55 2.2" stroke-linecap="round" stroke-opacity="0.86"/><line x1="7.6" y1="19.1" x2="21.4" y2="19.1" stroke="currentColor" stroke-width="1.05" stroke-dasharray="2.1 1.75" stroke-opacity="0.92"/></svg><span class="ex-sl-txt">SL</span></button>
+              <button class="ex-chip-btn tp"><svg class="ex-chip-svg" width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="26.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-dasharray="0.6 2.3" stroke-linecap="round" stroke-opacity="0.9"/></svg><span>TP</span></button>
+              <button class="ex-chip-btn sl"><svg class="ex-chip-svg" width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="26.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-dasharray="0.6 2.3" stroke-linecap="round" stroke-opacity="0.9"/><line x1="7.5" y1="21.2" x2="22.5" y2="21.2" stroke="currentColor" stroke-width="1.15" stroke-dasharray="2.2 1.8" stroke-opacity="0.95"/></svg><span class="ex-sl-txt">SL</span></button>
               <div class="ex-main-pin">
                 <span class="ex-lot-seg"></span>
                 <span class="ex-pnl-seg"></span>
-                <button class="ex-x-btn" aria-label="Close"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
+                <button class="ex-x-btn" aria-label="Close"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
               </div>
             </div>
             <div class="ex-axis-tag"></div>
@@ -1367,7 +1367,7 @@
         mainPin.className = `ex-main-pin ${pos.side === "BUY" ? "buy" : "sell"} ${hasChips ? "has-chips" : ""}`;
 
         const pnl = (tradeSnap && tradeSnap.byId[pos.id]) ? tradeSnap.byId[pos.id].pnl : calcPosPnL(pos);
-        el.querySelector(".ex-lot-seg").textContent = `${pos.side === "BUY" ? "" : "-"}${pos.lots.toFixed(2)}`;
+        el.querySelector(".ex-lot-seg").textContent = `${pos.side === "BUY" ? "" : "-"}${fmtLotPin(pos.lots)}`;
         const pnlEl = el.querySelector(".ex-pnl-seg");
         pnlEl.textContent = isFull ? fmtSignedUSD(pnl) : fmtCompactPnL(pnl);
         pnlEl.className = `ex-pnl-seg ${pnl >= 0 ? "profit" : "loss"}`;
@@ -1390,29 +1390,54 @@
         if (effSL !== null) {
           const ySL = mainSeries.priceToCoordinate(effSL);
           if (ySL !== null && Number.isFinite(ySL) && ySL > -12 && ySL < chartH - 24) {
-            renderTPSLTrack(root, needed, pos, "sl", effSL, ySL, psW, isLeft, isFull);
+            const pEl = renderTPSLTrack(root, needed, pos, "sl", effSL, ySL, psW, isLeft, isFull, fixedLeft);
+            if (pEl) renderedTpsl.push(pEl);
           }
         }
         if (effTP !== null) {
           const yTP = mainSeries.priceToCoordinate(effTP);
           if (yTP !== null && Number.isFinite(yTP) && yTP > -12 && yTP < chartH - 24) {
-            renderTPSLTrack(root, needed, pos, "tp", effTP, yTP, psW, isLeft, isFull);
+            const pEl = renderTPSLTrack(root, needed, pos, "tp", effTP, yTP, psW, isLeft, isFull, fixedLeft);
+            if (pEl) renderedTpsl.push(pEl);
           }
         }
       }
     });
 
-    // Apply ONE uniform scale across all visible pins so every column aligns 100% straight
-    if (renderedWraps.length) {
-      let maxW = 0;
+    // 6. Measure natural content widths & unify columns cleanly at 100% crisp font size
+    const allPins = [...renderedWraps, ...renderedTpsl];
+    if (allPins.length) {
+      root.style.setProperty("--col-lot-w", "auto");
+      root.style.setProperty("--col-pnl-w", "auto");
+
+      let maxLotW = 38;
+      let maxPnlW = isFull ? 76 : 52;
+
       for (const w of renderedWraps) {
-        const ow = w.offsetWidth || 0;
-        if (ow > maxW) maxW = ow;
+        const lEl = w.querySelector(".ex-lot-seg");
+        const pEl = w.querySelector(".ex-pnl-seg");
+        if (lEl) maxLotW = Math.max(maxLotW, Math.ceil(lEl.offsetWidth));
+        if (pEl) maxPnlW = Math.max(maxPnlW, Math.ceil(pEl.offsetWidth));
       }
-      const sc = maxW > maxAvailW ? Math.max(0.72, maxAvailW / maxW) : 1;
-      const scStr = sc.toFixed(3);
+      for (const p of renderedTpsl) {
+        const lEl = p.querySelector(".ex-tpsl-left");
+        const mEl = p.querySelector(".ex-tpsl-mid");
+        if (lEl) maxLotW = Math.max(maxLotW, Math.ceil(lEl.offsetWidth));
+        if (mEl) maxPnlW = Math.max(maxPnlW, Math.ceil(mEl.offsetWidth));
+      }
+
+      root.style.setProperty("--col-lot-w", `${maxLotW}px`);
+      root.style.setProperty("--col-pnl-w", `${maxPnlW}px`);
+
+      let maxTotalW = 0;
       for (const w of renderedWraps) {
-        w.style.setProperty("--pin-sc", scStr);
+        maxTotalW = Math.max(maxTotalW, w.offsetWidth || 0);
+      }
+      // Keep 1.0 (100% crisp text) whenever it fits; only gently scale down if huge PnL overflows
+      const sc = maxTotalW > maxAvailW ? Math.max(0.86, maxAvailW / maxTotalW) : 1;
+      const scStr = sc.toFixed(3);
+      for (const elPin of allPins) {
+        elPin.style.setProperty("--pin-sc", scStr);
       }
     }
 
@@ -1421,7 +1446,8 @@
     });
   }
 
-  function renderTPSLTrack(root, needed, pos, kind, priceVal, yCoord, psW, isLeft, isFull) {
+  function renderTPSLTrack(root, needed, pos, kind, priceVal, yCoord, psW, isLeft, isFull, fixedLeft) {
+    const fmtLotPin = (v) => String(Number((Number(v) || 0).toFixed(2)));
     const key = `${kind}-${pos.id}`;
     needed.add(key);
     let el = root.querySelector(`[data-key="${key}"]`);
@@ -1434,7 +1460,7 @@
         <div class="ex-tpsl-pin ${kind}">
           <span class="ex-tpsl-left"></span>
           <span class="ex-tpsl-mid"></span>
-          <button class="ex-tpsl-x" aria-label="Remove"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
+          <button class="ex-tpsl-x" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.2 2.2l7.6 7.6M9.8 2.2l-7.6 7.6"/></svg></button>
         </div>
         <div class="ex-axis-tag ${kind}"></div>
       `;
@@ -1471,26 +1497,29 @@
     ln.style.right = isLeft ? "0" : `${psW}px`;
 
     const pin = el.querySelector(".ex-tpsl-pin");
-    const draggingThis = Boolean(activeDrag && activeDrag.posId === pos.id && activeDrag.kind === kind);
-    pin.className = `ex-tpsl-pin ${kind} ${isLeft ? "left-scale" : ""} ${draggingThis ? "dragging" : ""}`;
-
     const isActivelyDraggingThis = Boolean(activeDrag && activeDrag.posId === pos.id && activeDrag.kind === kind);
+    pin.className = `ex-tpsl-pin ${kind} ${isLeft ? "left-scale" : ""} ${isFull ? "pin-full" : "pin-compact"} ${isActivelyDraggingThis ? "dragging" : ""}`;
+
     const proj = calcProjectedPnL(pos, priceVal);
-    // Exact Exness video: while dragging shows "SL | - 20.43 USD", once placed shows "0.01 | - 20.43 USD | ×"
     el.querySelector(".ex-tpsl-left").textContent = (isActivelyDraggingThis || !isFull)
       ? kind.toUpperCase()
-      : pos.lots.toFixed(2);
+      : fmtLotPin(pos.lots);
     el.querySelector(".ex-tpsl-mid").textContent = isFull ? fmtSignedUSD(proj) : fmtCompactPnL(proj);
     el.querySelector(".ex-tpsl-x").style.display = isActivelyDraggingThis ? "none" : "inline-flex";
+
+    // Align SL/TP pin right along the unified main-pin column
+    const baseLeft = Number.isFinite(fixedLeft) ? fixedLeft : (isLeft ? psW + 10 : 10);
+    pin.style.left = `${Math.round(baseLeft + 66)}px`;
 
     const tag = el.querySelector(".ex-axis-tag");
     tag.className = `ex-axis-tag ${kind} ${isLeft ? "left-scale" : ""}`;
     tag.style.width = `${psW}px`;
+    tag.style.setProperty("--dy-tag", "0px");
     tag.textContent = fmtComma(priceVal, pos.symbol);
 
-    const drawerOpen = !$("draw-bar").classList.contains("collapsed");
-    clampPinInPlot(pin, psW, isLeft, drawerOpen ? 18 : 54, 16);
+    el.style.zIndex = isActivelyDraggingThis ? "18" : "10";
     el.style.transform = `translate3d(0, ${Math.round(yCoord)}px, 0)`;
+    return pin;
   }
 
   // --- Binance Vision Public Data Fetchers ---
