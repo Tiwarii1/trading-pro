@@ -564,6 +564,20 @@
   });
 
   window.AccountEngine = {
+    syncBalanceFromApp: (newBal) => {
+      const val = Math.round(Math.max(0, Number(newBal) || 0) * 100) / 100;
+      const acc = getActive();
+      if (acc) {
+        acc.balance = val;
+        try { saveStore(); } catch {}
+        try { emitChange(); } catch {}
+      }
+      const hdr = document.getElementById("header-equity");
+      if (hdr && acc) {
+        // Keep AccountEngine drawer & storage synced with realized balance
+        hdr.dataset.realizedBal = val.toFixed(2);
+      }
+    },
     attach,
     getActive,
     getAccounts: () => store.accounts.map((a) => ({ ...a })),

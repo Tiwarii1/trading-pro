@@ -927,7 +927,10 @@
     const diff = pos.side === "BUY" ? (closePrice - pos.entry) : (pos.entry - closePrice);
     const pnl = diff * pos.lots * c.contractSize;
 
-    state.balance = Math.max(0, state.balance + pnl);
+    state.balance = Math.max(0, round2(state.balance + pnl));
+    if (window.AccountEngine && typeof window.AccountEngine.syncBalanceFromApp === "function") {
+      window.AccountEngine.syncBalanceFromApp(state.balance);
+    }
     state.history.unshift({
       ...pos,
       closePrice: Number(closePrice.toFixed(c.decimals)),

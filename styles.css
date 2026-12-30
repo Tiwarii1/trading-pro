@@ -5383,3 +5383,50 @@ html.tp-kb-open .app {
   font-weight: 700 !important;
   line-height: 1 !important;
 }
+
+/* ==========================================================================
+   Step 8.9: Fix !important Chip Hiding + Floating Corner Cluster Count Badge
+   ========================================================================== */
+.ex-pos-wrap .ex-chip-btn.ex-chip-hidden,
+.ex-tpsl-pin .ex-tpsl-x.ex-chip-hidden {
+  display: none !important;
+}
+
+.ex-pos-wrap .ex-main-pin {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.ex-pos-wrap .ex-lot-seg {
+  border-radius: calc(var(--ex-pin-radius, 5px) - 1px) 0 0 calc(var(--ex-pin-radius, 5px) - 1px) !important;
+}
+
+.ex-pos-wrap .ex-x-btn {
+  border-radius: 0 calc(var(--ex-pin-radius, 5px) - 1px) calc(var(--ex-pin-radius, 5px) - 1px) 0 !important;
+}
+
+.ex-cl-badge {
+  display: none !important;
+  position: absolute !important;
+  top: -7px !important;
+  left: -7px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  background: #1a242e !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #f3f7fa !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+.ex-cl-badge.show {
+  display: inline-flex !important;
+}
