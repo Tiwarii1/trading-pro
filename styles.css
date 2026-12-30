@@ -4313,3 +4313,193 @@ html, body {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   Step 7.1: Exact Bottom (i) Icon & Real-Time Order Information Drawer
+   ========================================================================== */
+.oi-footer-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.oi-footer-text {
+  font-size: 13px !important;
+  color: #9ba8b4 !important;
+  letter-spacing: 0.05px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oi-footer-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  margin-left: 4px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #9caab6 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+  transition: color 0.14s ease, transform 0.12s ease;
+}
+
+.oi-footer-btn:active {
+  color: #e8f0f6 !important;
+  transform: scale(0.92);
+}
+
+.oi-footer-svg {
+  display: block;
+}
+
+/* Order information bottom sheet — exact 1:1 layout */
+.oi-sheet {
+  padding: 6px 20px 26px;
+}
+
+.oi-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f2f6fa;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+
+.oi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  gap: 14px;
+}
+
+.oi-row-fees {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding-top: 8px;
+  padding-bottom: 16px;
+}
+
+.oi-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oi-label {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #e7eef4;
+}
+
+.oi-value {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #c2ced8;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.oi-subline {
+  font-size: 13.8px;
+  font-weight: 400;
+  color: #8494a2;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.oi-val-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.oi-yellow-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #f0c419;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.oi-yellow-btn:active {
+  transform: scale(0.9);
+  opacity: 0.85;
+}
+
+.oi-yellow-svg {
+  display: block;
+}
+
+.oi-row-last {
+  padding-bottom: 8px;
+}
+
+/* Smooth inline info card for yellow (i) buttons */
+.oi-tip-card {
+  display: none;
+  margin: -4px 0 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #10181f;
+  border: 1px solid #22313e;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oi-tip-card.open {
+  display: flex;
+}
+
+.oi-tip-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #9aa9b6;
+}
+
+.oi-tip-text strong {
+  color: #e6eef4;
+  font-weight: 600;
+}
+
+.oi-tip-action {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid #2c4152;
+  background: #16222c;
+  color: #ecc528;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.oi-tip-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: #dce5ec;
+  padding-top: 2px;
+}

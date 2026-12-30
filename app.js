@@ -2729,6 +2729,8 @@
   // --- Modular Account Engine Bridge ---
   window.__TP_APP_BRIDGE = {
     getState: () => state,
+    getLastPrice: () => (typeof lastPrice === "number" ? lastPrice : 0),
+    getCfg: () => (typeof cfg === "function" ? cfg() : null),
     saveState: () => { try { saveState(); } catch {} },
     refreshUI: () => {
       try { if (typeof updateAccountUI === "function") updateAccountUI(); } catch {}
@@ -2744,5 +2746,8 @@
   };
   if (window.AccountEngine && typeof window.AccountEngine.attach === "function") {
     window.AccountEngine.attach(window.__TP_APP_BRIDGE);
+  }
+  if (window.OrderInfoEngine && typeof window.OrderInfoEngine.attach === "function") {
+    window.OrderInfoEngine.attach(window.__TP_APP_BRIDGE);
   }
 })();
