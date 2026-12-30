@@ -40,6 +40,7 @@
   let isWritingFooter = false;
   let lastFooterLine = "";
   let lastAvailW = 0;
+  let lastFitKey = "";
   let openTip = null;
   const listeners = new Set();
 
@@ -207,7 +208,8 @@
     const marginUsd = leverage > 0 ? volumeUsd / leverage : volumeUsd;
     const pipValueUsd = volumeUnits * spec.pipSize * quoteToUsd;
     const swapUsd = prefs.swapFree ? 0 : (lots * spec.swapPerLot);
-    const spreadDecimals = spread > 0 && spread < 0.01 ? 4 : 2;
+    const cleanSpread = Math.round(spread * 1e6) / 1e6;
+    const spreadDecimals = spec.pipSize < 0.001 ? 4 : 2;
 
     return {
       symbol,
@@ -216,7 +218,7 @@
       bid,
       ask,
       midPrice,
-      spread,
+      spread: cleanSpread,
       spreadDecimals,
       leverage,
       currency: cur.code,
@@ -260,20 +262,24 @@
     if (!footerTextEl || !footerFitEl) return;
     if (footerRowEl && footerRowEl.classList.contains("oi-footer-error")) {
       footerFitEl.style.setProperty("transform", "none", "important");
+      lastFitKey = "";
       return;
     }
     const availW = Math.floor(footerTextEl.getBoundingClientRect().width) - 4;
     if (!availW || availW < 40) return;
-    if (!force && availW === lastAvailW && footerFitEl.dataset.fitted === "1") return;
+    const len = (footerFitEl.textContent || "").length;
+    const fitKey = availW + ":" + len;
+    if (!force && fitKey === lastFitKey) return;
     lastAvailW = availW;
+    lastFitKey = fitKey;
 
     footerFitEl.style.setProperty("transform", "none", "important");
-    footerFitEl.style.setProperty("font-size", "12.2px", "important");
+    footerFitEl.style.setProperty("font-size", "12.4px", "important");
     const natW = footerFitEl.getBoundingClientRect().width;
 
     if (natW > availW) {
-      const scale = Math.max(0.58, Math.min(1, availW / natW));
-      footerFitEl.style.setProperty("transform", `scale(${scale.toFixed(4)})`, "important");
+      const scale = Math.max(0.60, Math.min(1, availW / natW));
+      footerFitEl.style.setProperty("transform", `scale(${scale.toFixed(3)})`, "important");
     } else {
       footerFitEl.style.setProperty("transform", "none", "important");
     }
@@ -315,7 +321,7 @@
       } finally {
         isWritingFooter = false;
       }
-      autoFitFooterText(true);
+      autoFitFooterText(false);
     } else {
       autoFitFooterText(false);
     }

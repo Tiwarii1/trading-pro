@@ -4894,3 +4894,11 @@ html.tp-kb-open .app {
   -webkit-user-select: text !important;
   caret-color: #2f9cf4 !important;
 }
+
+/* Step 7.11: Crisp Medium-Bold Footer Text (Zero-Jitter Match) */
+.oi-footer-fit {
+  font-weight: 500 !important;
+  color: #adb9c4 !important;
+  letter-spacing: 0px !important;
+  -webkit-font-smoothing: antialiased;
+}
