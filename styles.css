@@ -5581,3 +5581,21 @@ body.tp-pos-selected .oi-footer-bar {
 .oi-footer-bar.oi-footer-error .oi-footer-fit {
   color: #f04438 !important;
 }
+
+/* ==========================================================================
+   Step 9.3: GPU Compositing & Layout Isolation for 60fps Mobile Charting
+   ========================================================================== */
+#chart-container {
+  touch-action: none !important;
+  contain: strict;
+}
+
+#pos-overlay {
+  contain: layout style;
+  will-change: contents;
+}
+
+#live-price-badge,
+.ex-track {
+  will-change: transform;
+}

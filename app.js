@@ -366,6 +366,18 @@
     if (e.target === $("sheet-backdrop")) closeSheet();
   });
 
+  // --- 60fps Dirty-Flag & Frame-Coalescing Scheduler (Zero Idle Reflow) ---
+  let overlayDirty = true;
+  let uiDirty = false;
+  let lastBadgeSec = -1;
+  let overlayKeepAliveUntil = 0;
+  let lastPriceLineKey = "";
+
+  function markChartDirty(withUI = false) {
+    overlayDirty = true;
+    if (withUI) uiDirty = true;
+  }
+
   // --- Lightweight Charts Setup ---
   function initChart() {
     const el = $("chart-container");
@@ -411,8 +423,9 @@
         rightOffset: 4,
         barSpacing: 9
       },
-      handleScroll: { vertTouchDrag: true, horzTouchDrag: true },
-      handleScale: { axisPressedMouseMove: true, pinch: true }
+      kineticScroll: { touch: true, mouse: true },
+      handleScroll: { vertTouchDrag: true, horzTouchDrag: true, mouseWheel: true, pressedMouseMove: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
     });
 
     createMainSeries();
@@ -435,8 +448,28 @@
       }
     });
 
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+      markChartDirty(false);
+      if (window.HistoryEngine && typeof window.HistoryEngine.onLogicalRangeChange === "function") {
+        window.HistoryEngine.onLogicalRangeChange();
+      }
+    });
+    chart.timeScale().subscribeVisibleTimeRangeChange(() => markChartDirty(false));
+
+    const wakeFor = (ms) => {
+      overlayKeepAliveUntil = Math.max(overlayKeepAliveUntil, performance.now() + ms);
+      markChartDirty(false);
+    };
+    el.addEventListener("pointerdown", () => wakeFor(250), { passive: true });
+    el.addEventListener("pointermove", () => wakeFor(220), { passive: true });
+    el.addEventListener("pointerup", () => wakeFor(420), { passive: true });
+    el.addEventListener("touchmove", () => wakeFor(220), { passive: true });
+    el.addEventListener("touchend", () => wakeFor(450), { passive: true });
+    el.addEventListener("wheel", () => wakeFor(360), { passive: true });
+
     new ResizeObserver(() => {
       if (chart) chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+      markChartDirty(false);
       updateCountdownBadge();
       renderPositionOverlays();
     }).observe(el);
@@ -556,13 +589,37 @@
     mainSeries.setMarkers(markers);
   }
 
-  function updatePriceLines() {
+  function updatePriceLines(forceRebuild = false) {
     if (!mainSeries || !lastPrice) return;
-    clearOverlayLines();
-
     const showBidAskLine = Boolean(state.lines.bidAsk);
     const showBidAskLabel = Boolean(state.labels.bidAsk);
+    const showPrevLine = Boolean(state.lines.prevClose);
+    const showPrevLabel = Boolean(state.labels.prevClose);
+    const showHLLine = Boolean(state.lines.highLow);
+    const showHLLabel = Boolean(state.labels.highLow);
+
+    const anyEnabled = showBidAskLine || showBidAskLabel || showPrevLine || showPrevLabel || showHLLine || showHLLabel;
+    const key = [state.symbol, showBidAskLine, showBidAskLabel, showPrevLine, showPrevLabel, showHLLine, showHLLabel].join("|");
+
+    if (!anyEnabled) {
+      if (bidLine || askLine || prevDayLine || highLine || lowLine) clearOverlayLines();
+      lastPriceLineKey = key;
+      return;
+    }
+
+    // Fast path: update Bid/Ask line prices in place without destroying/recreating lines
+    if (!forceRebuild && key === lastPriceLineKey) {
+      const liveAsk = currentAsk() || (lastPrice + cfg().spread);
+      if (bidLine) { try { bidLine.applyOptions({ price: lastPrice }); } catch {} }
+      if (askLine) { try { askLine.applyOptions({ price: liveAsk }); } catch {} }
+      return;
+    }
+
+    clearOverlayLines();
+    lastPriceLineKey = key;
+
     if (showBidAskLine || showBidAskLabel) {
+      const liveAsk = currentAsk() || (lastPrice + cfg().spread);
       bidLine = mainSeries.createPriceLine({
         price: lastPrice,
         color: "#ef4444",
@@ -573,7 +630,7 @@
         title: showBidAskLabel ? "Bid" : ""
       });
       askLine = mainSeries.createPriceLine({
-        price: lastPrice + cfg().spread,
+        price: liveAsk,
         color: "#1a9bf0",
         lineWidth: 1,
         lineStyle: LightweightCharts.LineStyle.Dotted,
@@ -583,8 +640,6 @@
       });
     }
 
-    const showPrevLine = Boolean(state.lines.prevClose);
-    const showPrevLabel = Boolean(state.labels.prevClose);
     if ((showPrevLine || showPrevLabel) && bars.length) {
       prevDayLine = mainSeries.createPriceLine({
         price: bars[0].close,
@@ -597,8 +652,6 @@
       });
     }
 
-    const showHLLine = Boolean(state.lines.highLow);
-    const showHLLabel = Boolean(state.labels.highLow);
     if ((showHLLine || showHLLabel) && bars.length) {
       const slice = bars.slice(-80);
       let hi = -Infinity, lo = Infinity;
@@ -1453,10 +1506,8 @@
 
   function flushTickVisuals() {
     if (bars.length) updateSeriesLastBar(bars[bars.length - 1]);
-    updatePriceLines();
-    updateUI();
-    updateCountdownBadge();
-    renderPositionOverlays();
+    updatePriceLines(false);
+    markChartDirty(true);
   }
 
   async function loadChart() {
@@ -1472,7 +1523,8 @@
     $("chart-loader").classList.add("show");
     updateUI();
 
-    const data = await fetchKlines(state.symbol, state.tf, 300);
+    if (window.HistoryEngine && typeof window.HistoryEngine.reset === "function") window.HistoryEngine.reset();
+    const data = await fetchKlines(state.symbol, state.tf, 1000);
     if (seq !== loadSeq) return;
     $("chart-loader").classList.remove("show");
 
@@ -1488,10 +1540,11 @@
     chart.applyOptions({ timeScale: { secondsVisible: (TF_SEC[state.tf] || 60) < 60 } });
     setSeriesData(bars);
     chart.timeScale().scrollToRealTime();
-    updatePriceLines();
+    updatePriceLines(true);
     updateUI();
     updateCountdownBadge();
     renderPositionOverlays();
+    markChartDirty(false);
     startWS(state.symbol, seq);
   }
 
@@ -1677,9 +1730,25 @@
       replay.lastFrameMs = nowMs;
     }
 
-    updateCountdownBadge();
-    renderPositionOverlays();
-    window.TradingProDrawings?.render();
+    const curSec = Math.floor(currentClockMs() / 1000);
+    const secTicked = curSec !== lastBadgeSec;
+    if (secTicked) lastBadgeSec = curSec;
+
+    const needsVisual = overlayDirty || nowMs < overlayKeepAliveUntil || Boolean(activeDrag) || (replay.active && replay.playing);
+
+    if (uiDirty) {
+      uiDirty = false;
+      updateUI();
+    }
+    if (needsVisual || secTicked) {
+      updateCountdownBadge();
+    }
+    if (needsVisual) {
+      overlayDirty = false;
+      renderPositionOverlays();
+      window.TradingProDrawings?.render();
+    }
+
     requestAnimationFrame(replayFrame);
   }
 
@@ -2404,7 +2473,7 @@
     state.oneClick = !state.oneClick; saveState(); updateUI();
     showToast(state.oneClick ? "One-click trading ON" : "One-click trading OFF");
   };
-  $("btn-toggle-drawbar").onclick = () => $("draw-bar").classList.toggle("collapsed");
+  $("btn-toggle-drawbar").onclick = () => { $("draw-bar").classList.toggle("collapsed"); markChartDirty(false); };
   $("btn-symbol").onclick = openSymbolSheet;
   $("btn-scale-menu").onclick = openPriceScaleSheet;
   $("btn-settings").onclick = () => openSettingsSheet("chart");
@@ -2678,9 +2747,8 @@
         lastPrice = bid;
         symbolPrices[state.symbol] = bid;
         checkTPSLTriggers();
-        updateUI();
-        updateCountdownBadge();
-        renderPositionOverlays();
+        updatePriceLines(false);
+        markChartDirty(true);
         return true;
       } catch {
         return false;
@@ -2757,78 +2825,22 @@
     window.PositionOverlayEngine.attach(window.__TP_OVERLAY_BRIDGE);
   }
 
-  // --- __TP_FEED_WATCHDOG: Never hang on Loading + REST live tick fallback ---
-  let __lastErrMsg = "";
-  window.addEventListener("error", (ev) => { __lastErrMsg = ev && ev.message ? ev.message : "Script error"; });
-  window.addEventListener("unhandledrejection", (ev) => { __lastErrMsg = ev && ev.reason ? String(ev.reason.message || ev.reason) : "Async error"; });
+  window.__TP_HISTORY_BRIDGE = {
+    chart: () => chart,
+    state,
+    getBars: () => bars,
+    setBars: (nextBars) => { bars = nextBars; },
+    isReplayActive: () => Boolean(replay && replay.active),
+    getLoadSeq: () => loadSeq,
+    fetchKlines,
+    setSeriesData,
+    markDirty: () => markChartDirty(false)
+  };
+  if (window.HistoryEngine && typeof window.HistoryEngine.attach === "function") {
+    window.HistoryEngine.attach(window.__TP_HISTORY_BRIDGE);
+  }
 
-  // Live REST price fallback if WebSocket is blocked by mobile ISP
-  let __lastObservedPrice = 0;
-  let __staleChecks = 0;
-  setInterval(async () => {
-    try {
-      if (typeof replay !== "undefined" && replay && replay.active) return;
-      if (!Array.isArray(bars) || !bars.length || !mainSeries) return;
-      if (lastPrice && lastPrice !== __lastObservedPrice) {
-        __lastObservedPrice = lastPrice;
-        __staleChecks = 0;
-        return;
-      }
-      __staleChecks++;
-      if (__staleChecks < 2) return; // Wait ~5s before activating REST tick fallback
-      const c = typeof cfg === "function" ? cfg() : null;
-      const sym = String((c && (c.binanceSymbol || c.symbol)) || state.symbol || "BTCUSDT").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const base = sym.replace(/(USDT|USDC|USD)$/, "") || "BTC";
-      const fsym = base === "XAU" || base === "GOLD" ? "PAXG" : base;
-      const res = await fetch("https://min-api.cryptocompare.com/data/price?fsym=" + encodeURIComponent(fsym) + "&tsyms=USD", { cache: "no-store" });
-      if (!res.ok) return;
-      const j = await res.json();
-      const px = Number(j && j.USD);
-      if (!Number.isFinite(px) || px <= 0) return;
-      if (typeof onTickPrice === "function") {
-        onTickPrice(px, Date.now());
-      } else {
-        const tfSec = TF_SEC[state.tf] || 60;
-        const bTime = Math.floor(Date.now() / 1000 / tfSec) * tfSec;
-        const last = bars[bars.length - 1];
-        if (last && last.time === bTime) {
-          last.close = px;
-          if (px > last.high) last.high = px;
-          if (px < last.low) last.low = px;
-          mainSeries.update(last);
-        } else {
-          const nb = { time: bTime, open: last ? last.close : px, high: px, low: px, close: px };
-          bars.push(nb);
-          mainSeries.update(nb);
-        }
-        lastPrice = px;
-        if (typeof updateHeader === "function") updateHeader();
-        if (typeof updateOrderPanel === "function") updateOrderPanel();
-        if (typeof updateTradeFooter === "function") updateTradeFooter();
-      }
-      __lastObservedPrice = px;
-    } catch {}
-  }, 2500);
 
-  // Loading overlay watchdog: show exact reason + Retry tap if stuck > 7s
-  setTimeout(() => {
-    const allEls = [...document.querySelectorAll("div, span, button")];
-    const loader = allEls.find((el) => el.children.length === 0 && /Loading market data/i.test(el.textContent));
-    if (!loader) return;
-    const style = window.getComputedStyle(loader);
-    const parentStyle = loader.parentElement ? window.getComputedStyle(loader.parentElement) : null;
-    if (style.display === "none" || style.visibility === "hidden" || (parentStyle && parentStyle.display === "none")) return;
-    if (!Array.isArray(bars) || !bars.length) {
-      loader.style.pointerEvents = "auto";
-      loader.style.cursor = "pointer";
-      loader.textContent = __lastErrMsg ? ("Error: " + __lastErrMsg.slice(0, 48) + " • Tap to retry") : "Network slow • Tap to retry";
-      loader.onclick = () => {
-        loader.textContent = "Retrying...";
-        if (typeof loadChart === "function") loadChart();
-        else location.reload();
-      };
-    }
-  }, 7500);
 
   // --- __TP_SINGLE_EXCHANGE_WATCHDOG: Same-exchange live tick fallback + retry ---
   let __tpLastErr = "";
